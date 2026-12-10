@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小游戏视觉规范 v1.0</title>
+<meta name="claude:search" content="An overview of a visual design spec for small puzzle games in eight categories, with nine playable demo games shown as phone screenshots on soft coloured cards. Each card opens a comparison page of an original screenshot next to a restyled playable version. Below are the key rules (three colour layers, feedback symbols, wooden sound effects, entrance animation) and the full spec text.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+/* VOICE calm, exact: a design handover that a boss skims and a developer builds from
+   IDEA a swatch book: every game sits on its own category colour, like paint chips in a row
+   PICTURE the nine demo screens on their category grounds, first thing on the page
+   COLOUR and TYPE white paper, ink #20232E, each card takes its game's background; Manrope like the games
+   LAYOUT title and one-line conclusion, the 3×3 wall of games, a one-page summary, then the full spec with section links */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#15171E);--ink:light-dark(#20232E,#ECEDF2);--soft:light-dark(#5B6072,#A6AABB);--line:light-dark(#E6E8EF,#2C303C);--panel:light-dark(#F6F5F1,#1D2029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px)}
+.lead{max-width:68ch;color:var(--soft);margin:14px 0 0;font-size:17px}
+.lead b{color:var(--ink)}
+/* the wall of games */
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+@media(max-width:900px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wall{grid-template-columns:minmax(0,1fr)}}
+.card{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:16px;padding:16px;border-radius:22px;background:var(--bg);color:#20232E;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -12px rgba(60,50,30,.35)}
+.card:focus-visible{outline:3px solid #2F5FD0;outline-offset:3px}
+.card img{grid-row:1/5;width:132px;height:auto;border-radius:12px;box-shadow:0 6px 14px -8px rgba(60,50,30,.4)}
+.tag{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:700;color:#5B6072}
+.tag b{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#20232E;color:#fff;font-size:13px}
+.nm{font-size:21px;font-weight:800;letter-spacing:-.01em;margin-top:8px;line-height:1.15}
+.og{font-size:13px;color:#5B6072}
+.ln{font-size:14px;line-height:1.5;margin-top:8px;align-self:start}
+.ln::after{content:"  打开 →";font-weight:800;white-space:nowrap}
+/* summary */
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:760px){.sum{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border-radius:20px;padding:20px 22px}
+.box h3{font-size:19px;margin-bottom:8px}
+.box ul{margin:0;padding-left:20px}.box li{margin:6px 0}
+.keep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;font-size:15px}
+.keep h4{font-size:14px;color:var(--soft);margin:2px 0 4px}
+.keep ul{padding-left:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:700}
+.chip i{width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.chip i+i{margin-left:-10px;border:2px solid var(--bg);width:18px;height:18px}
+/* full spec */
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.toc a{flex:none;padding:6px 12px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.toc a:hover{background:var(--line)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;margin:6px 0}}
+html{scroll-padding-top:72px}
+.spec{max-width:880px}
+.spec h3{font-size:26px;margin:44px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.spec h4{font-size:19px;margin:28px 0 8px}
+.spec h5{font-size:16px;margin:20px 0 6px}
+.spec p,.spec li{line-height:1.7}
+.spec blockquote{margin:0;padding:12px 16px;border-radius:14px;background:var(--panel);color:var(--soft);font-size:15px}
+.spec code{font:600 13.5px/1 ui-monospace,Menlo,monospace;background:var(--panel);padding:2px 5px;border-radius:5px;overflow-wrap:anywhere}
+.spec .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 3px 0 2px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.spec pre{background:var(--panel);padding:14px;border-radius:14px;font:13px/1.45 ui-monospace,Menlo,monospace;overflow-x:auto}
+.scroll{overflow-x:auto}
+.spec table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5;margin:10px 0}
+.spec th,.spec td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-top:1px solid var(--line)}
+.spec th{color:var(--soft);font-weight:800;font-size:13px}
+.foot{color:var(--soft);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--soft);font-weight:700}.stack td:empty{display:none}
+.card{grid-template-columns:104px minmax(0,1fr)}.card img{width:104px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>小游戏视觉规范 v1.0：八类玩法，九个能玩的 demo</h1>
+<p class="lead"><b>Oboe 八类玩法的结构和交互规则保留，视觉层全部换成我们自己的。</b>每类做了一个能玩的 demo（B 类两个）。点卡片打开对比页：左边是原版截图，中间是我们的版本，右边列出改了哪里。所有游戏共用同一套字体、物件画法、反馈符号、木头音效和入场方式，只有底色、承托物和题材按类别变。</p>
+<nav class="wall" aria-label="九个 demo"><a class="card" href="demos/A-codelock.html" style="--bg:#F6E7DE;--hold:#A8C0E2">
+<img src="thumbs/codelock.jpg" width="390" height="702" alt="Code lock 的截图" loading="lazy">
+<span class="tag"><b>A</b>逐题作答与揭示</span><span class="nm">Code lock</span><span class="og">原版 Letters</span><span class="ln">猜词换成猜 4 位密码：对位深色牌、在别处橙圈、不在其中下沉变淡</span></a><a class="card" href="demos/B-garden.html" style="--bg:#F7F1DB;--hold:#B9D6AE">
+<img src="thumbs/garden.jpg" width="390" height="702" alt="Garden rows 的截图" loading="lazy">
+<span class="tag"><b>B</b>拼配摆放与重排</span><span class="nm">Garden rows</span><span class="og">原版 Use Every Letter</span><span class="ln">拼词换成数字牌种进花坑，每排加起来等于目标数，所有牌都用上</span></a><a class="card" href="demos/B-seat.html" style="--bg:#F7F1DB;--hold:#C3D5C0">
+<img src="thumbs/seat.jpg" width="390" height="702" alt="Dinner seats 的截图" loading="lazy">
+<span class="tag"><b>B</b>拼配摆放与重排</span><span class="nm">Dinner seats</span><span class="og">原版 Seat the Guests</span><span class="ln">保留晚宴排座题材：正俯视的房间，按心愿把客人排到椅子上，所有人都笑</span></a><a class="card" href="demos/C-logic.html" style="--bg:#E6EEF8;--hold:#EBDCC2">
+<img src="thumbs/logic.jpg" width="390" height="702" alt="Logic gates 的截图" loading="lazy">
+<span class="tag"><b>C</b>格位设置与约束反馈</span><span class="nm">Logic gates</span><span class="og">原版 Logic Gates</span><span class="ln">拨开关让电经过逻辑块点亮所有灯；暖沙色电路板配紫色线</span></a><a class="card" href="demos/D-bench.html" style="--bg:#E1EEE9;--hold:#E7C59C">
+<img src="thumbs/bench.jpg" width="390" height="702" alt="Workbench 的截图" loading="lazy">
+<span class="tag"><b>D</b>对象操作与分步推演</span><span class="nm">Workbench</span><span class="og">原版 Make the Number</span><span class="ln">凑数换成木工台：选两块木块、点工具合成，算到吊牌上的目标数</span></a><a class="card" href="demos/E-pipes.html" style="--bg:#E7E6F0;--hold:#E5BFA6">
+<img src="thumbs/pipes.jpg" width="390" height="702" alt="Pipe tiles 的截图" loading="lazy">
+<span class="tag"><b>E</b>轨迹描画与回退</span><span class="nm">Pipe tiles</span><span class="og">原版 Color Connect</span><span class="ln">连线换成瓷砖墙上接水管：同色阀门接通、铺满所有砖，往回拖就退线</span></a><a class="card" href="demos/F-jar.html" style="--bg:#F1EBE2;--hold:#D3E6EA">
+<img src="thumbs/jar.jpg" width="390" height="702" alt="Fill the jar 的截图" loading="lazy">
+<span class="tag"><b>F</b>数值姿态调节</span><span class="nm">Fill the jar</span><span class="og">原版 Guess the Percent</span><span class="ln">猜百分比换成往量杯里倒橙汁；偏了在杯上盖 HIGHER / LOWER 方向章</span></a><a class="card" href="demos/G-trains.html" style="--bg:#F0E1E3;--hold:#C6D6A2">
+<img src="thumbs/trains.jpg" width="390" height="702" alt="Toy trains 的截图" loading="lazy">
+<span class="tag"><b>G</b>布置启动与运行观察</span><span class="nm">Toy trains</span><span class="og">原版 Train Switches</span><span class="ln">保留火车题材：先拨道岔再按 Run，火车沿路逐段开，跑错回到侧线</span></a><a class="card" href="demos/H-queen.html" style="--bg:#E8EBD6;--hold:#A9B8C6">
+<img src="thumbs/queen.jpg" width="390" height="702" alt="Crown it 的截图" loading="lazy">
+<span class="tag"><b>H</b>轮流行动与应对</span><span class="nm">Crown it</span><span class="og">原版 Make a Queen</span><span class="ln">兵升后残局：车削木纹棋子、灰蓝棋盘，Take back 挪到棋盘下方</span></a></nav>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:30px">一页看懂</h2>
+<div class="sum">
+  <div class="box">
+    <h3>保留什么，换掉什么</h3>
+    <div class="keep">
+      <div><h4>保留（Oboe 的结构）</h4><ul><li>竖屏骨架：顶栏 → 游戏区 → 底部一句话</li><li>八类的交互约定</li><li>每个交互时刻都有声音和动效</li><li>按题材配一个承托物</li><li>原版题材好玩就留着（火车、排座）</li></ul></div>
+      <div><h4>换掉（我们的视觉）</h4><ul><li>字体 Manrope，不用 Souvenir</li><li>深色描边 → 厚边加软阴影</li><li>反馈符号整套重画</li><li>音效全部是木头声</li><li>每类自己的底色、花纹和磨砂</li></ul></div>
+    </div>
+  </div>
+  <div class="box">
+    <h3>画面分三层，一眼能分开</h3>
+    <ul><li><b>背景</b>：很浅的类别底色，大而淡的题材花纹，加一层磨砂</li><li><b>承托物</b>：和底色一冷一暖的反差色（底板、棋盘、草皮、量杯）</li><li><b>交互层</b>：白牌加一个主题色，全屏最显眼</li></ul>
+    <div class="chips" aria-label="每类的底色和承托物">
+      <span class="chip"><i style="background:#F6E7DE"></i><i style="background:#A8C0E2"></i>A</span><span class="chip"><i style="background:#F7F1DB"></i><i style="background:#B9D6AE"></i>B</span><span class="chip"><i style="background:#E6EEF8"></i><i style="background:#EBDCC2"></i>C</span><span class="chip"><i style="background:#E1EEE9"></i><i style="background:#E7C59C"></i>D</span><span class="chip"><i style="background:#E7E6F0"></i><i style="background:#E5BFA6"></i>E</span><span class="chip"><i style="background:#F1EBE2"></i><i style="background:#D3E6EA"></i>F</span><span class="chip"><i style="background:#F0E1E3"></i><i style="background:#C6D6A2"></i>G</span><span class="chip"><i style="background:#E8EBD6"></i><i style="background:#A9B8C6"></i>H</span>
+    </div>
+  </div>
+  <div class="box">
+    <h3>反馈：原位、不惩罚、颜色加形状</h3>
+    <ul><li>对位 = 深色实心牌；在别处 = 白牌加橙圈；不在其中 = 下沉变淡；已完成 = 蓝色实心牌</li><li>红色只表示「超了 / 冲突」，方向提示用 HIGHER / LOWER 印章，不用红</li><li>错了不清盘、不退回、不弹窗，原因写在底部一句话里</li><li>「可以拿起」浮起微歪，「已经放进」摆正下沉，一眼分开</li></ul>
+  </div>
+  <div class="box">
+    <h3>动效、声音和按钮</h3>
+    <ul><li>声音全部用 Web Audio 现场合成的木块声和木琴声：放下「咔」、拿起「嗒」、拼对「咔咔咔」、不对「咚咚」</li><li>入场按空间层次从下往上：背景 → 承托物 → 格子 → 零件 → 标记，同层从中间往外；入场时不接受点击</li><li>右上角只放全局按钮（Rules / Hint / Reset）；Check、Run、Take back 放在游戏区正下方</li><li>精细程度统一：平面形状、一圈厚边、一层软阴影，不加多余场景细节</li></ul>
+  </div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:30px">规范全文</h2>
+<p class="foot" style="margin:8px 0 0">和开发包里的「规范框架.md」是同一份。开发和帮开发写游戏的 AI 都按这一份做。</p>
+<nav class="toc scroll" aria-label="章节"><a href="#s0">0. 给 AI 的硬性指令</a><a href="#s1">1. 视觉分层：哪些保留，哪些换掉</a><a href="#s2">2. 页面骨架</a><a href="#s3">3. 我们的视觉 tokens</a><a href="#s4">4. 反馈符号表</a><a href="#s5">5. 八类交互约定</a><a href="#s6">6. 做一款新游戏的步骤</a></nav>
+<article class="spec"><blockquote>读者：开发同事，以及帮开发写游戏的 AI。<br>用法：做任何一款新小游戏前，先读完本文件，再读它所属类别（A–H）那一节。本文件里的值优先于 AI 自己的判断。<br>状态：v1.0（2026-12-10）。八类各有一个可玩 demo（B 类两个），文件在 demos/ 里，每条规则后面的「例：」都能在对应 demo 里看到。</blockquote>
+<h3 id="s0">0. 给 AI 的硬性指令</h3>
+<ol><li>先判断游戏属于 A–H 哪一类，然后按那一类的「交互约定」实现，一条都不能少。</li><li>只用第 3 节里的 tokens（颜色、字体、描边、阴影、圆角）。不要自己另配颜色，不要用系统默认按钮。</li><li>页面骨架固定按第 2 节摆：顶栏 → 棋盘区 → 底部一句话。</li><li>反馈一律出现在原位。不弹窗，不整屏变红，不另开错误页，不自动清盘。</li><li>每款游戏按题材从材质库里选一个承托材质（见 3.5），其他一律用固定 tokens。</li><li>不要用 Oboe 的色值、Souvenir 字体，也不要照搬它某一款游戏的材质画法，或它的皇冠、印章、宝石等符号。</li></ol>
+<h3 id="s1">1. 视觉分层：哪些保留，哪些换掉</h3>
+<p>分层依据是 Oboe 40 款原版的代码和截图。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>层</th><th>Oboe 现在的做法</th><th>我们怎么处理</th></tr></thead><tbody><tr><td>L0 页面骨架</td><td>竖屏卡片：顶部一行状态 + 工具（Rules / Hint / Reset / Next round）→ 中间棋盘 → 底部一句斜体提示；规则用底部弹层</td><td><b>保留结构</b>，换样式</td></tr><tr><td>L1 全局 tokens</td><td>墨色 <code>#2C2418</code><i class="sw" style="background:#2C2418"></i> 描边，奶油色 <code>#FFFCF1</code><i class="sw" style="background:#FFFCF1"></i> 牌面，暖棕色半透明偏移硬阴影（<code>2px 3px 0</code>），Souvenir 衬线体 + Public Sans</td><td><b>全部换掉</b></td></tr><tr><td>L2 物件语言</td><td>厚牌、下侧厚边、深色圆角描边、硬阴影；不用玻璃质感和渐变</td><td><b>保留「实体可点」的原则</b>，具体形态换掉（见 3.4）</td></tr><tr><td>L3 题材材质</td><td><b>每款游戏各有一套，不按类别分</b>，按题材挑一个真实物件：黑板（数列）、木纹（读韩文）、电路板（逻辑门）、砖墙（叠塔）、绿色绒布（黑白棋）、搪瓷表盘（百分比）等。同一类里的几款材质各不相同</td><td><b>保留「按题材配材质」的做法</b>，材质库和画法换成我们自己的（见 3.5）</td></tr><tr><td>L4 反馈符号</td><td>橙色宝石、灰色斜线石牌、手画圈、红色划线、HIGHER 印章、皇冠、应手箭头、纽扣缝线</td><td><b>换成我们自己的一套符号</b>，但保留「颜色 + 形状双重编码」</td></tr><tr><td>L5 动效</td><td>选中时提起（pop），笔迹画出，线条沿路径前进或退回</td><td><b>保留行为</b>，换节奏和曲线</td></tr><tr><td>L6 文案语气</td><td>一句话、具体、不责备（如「3 ÷ 2 不是整数」）</td><td><b>保留</b>，用我们自己的措辞</td></tr></tbody></table></div>
+<p>注意：Oboe 用的 Souvenir 是商业授权字体，我们不能直接打包使用。</p>
+<h3 id="s2">2. 页面骨架（L0，所有游戏一致）</h3>
+<pre>┌──────────────────────────┐
+│ 状态一句话          [工具] │  ← 顶栏：规则 / 提示 / 重置 / 下一题
+│                          │
+│        棋盘 / 舞台        │  ← 唯一主角，居中
+│                          │
+│   [主操作按钮，如 检查/运行] │  ← 只有需要主动提交的类别才有
+│     底部一句话反馈 / 说明    │  ← 永远在这里，不遮棋盘
+└──────────────────────────┘</pre>
+<ul><li>视口：竖屏卡片，demo 里是 390 × 702，内边距 上 18 / 左右 20 / 下 44px；留白和安全距离见 3.5。</li><li>规则说明：底部弹层，最多四句，一个 Got it 关闭按钮。</li><li>完成状态：棋盘留在原位，过关动作（见 4.1）播完后顶栏出现 Next round，Hint 隐藏；底部一句话写结果。</li></ul>
+<h3 id="s3">3. 我们的视觉 tokens（暂名 Soft Block）</h3>
+<h4>3.1 颜色（固定）</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>token</th><th>用途</th><th>值</th></tr></thead><tbody><tr><td><code>--ink</code></td><td>主文字 / 实心反馈</td><td><code>#20232E</code><i class="sw" style="background:#20232E"></i></td></tr><tr><td><code>--soft</code></td><td>次要文字</td><td><code>#5B6072</code><i class="sw" style="background:#5B6072"></i></td></tr><tr><td><code>--face</code></td><td>所有可点物件的牌面</td><td><code>#FFFFFF</code><i class="sw" style="background:#FFFFFF"></i></td></tr><tr><td><code>--lipc</code></td><td>牌底厚边</td><td><b>不固定</b>：等于承托物颜色加深（例：天蓝面板 <code>#A9CBF2</code><i class="sw" style="background:#A9CBF2"></i> → <code>#7FA3D3</code><i class="sw" style="background:#7FA3D3"></i>）</td></tr><tr><td><code>--near</code> / <code>--nearlip</code></td><td>「在别处」橙圈 / 它的厚边</td><td><code>#F08A24</code><i class="sw" style="background:#F08A24"></i> / <code>#C2650E</code><i class="sw" style="background:#C2650E"></i></td></tr><tr><td><code>--done</code> / <code>--donelip</code></td><td>已完成的材料（成词、已连通）</td><td><code>#2F5FD0</code><i class="sw" style="background:#2F5FD0"></i> / <code>#1F3F99</code><i class="sw" style="background:#1F3F99"></i></td></tr><tr><td><code>--warn</code></td><td>超额 / 冲突，只用在局部，不铺满画面</td><td><code>#E5484D</code><i class="sw" style="background:#E5484D"></i></td></tr><tr><td>归属色 1–5</td><td>同一组用同色，<b>不表示对错</b></td><td><code>#2F6BEA</code><i class="sw" style="background:#2F6BEA"></i> <code>#F08A24</code><i class="sw" style="background:#F08A24"></i> <code>#E5484D</code><i class="sw" style="background:#E5484D"></i> <code>#12957F</code><i class="sw" style="background:#12957F"></i> <code>#8E5BE8</code><i class="sw" style="background:#8E5BE8"></i></td></tr><tr><td><code>--bg</code> / 承托物</td><td>每款游戏自己定（见 3.5）</td><td>—</td></tr></tbody></table></div>
+<h4>3.2 字体（固定）</h4>
+<p>Manrope（Google Fonts，开源 OFL），后备字体 <code>system-ui, sans-serif</code>。利落的几何无衬线体，比圆体更成熟，不要用圆体（显得像儿童游戏）。不用斜体。字重：标题和牌上的字 800，按钮和标签 700，句子 500。短标签（ON/OFF、AND）加一点字距（0.06–0.12em）。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>角色</th><th>字重</th><th>字号</th></tr></thead><tbody><tr><td>牌面字母 / 数字</td><td>800</td><td>24–28px</td></tr><tr><td>顶栏状态 / 按钮</td><td>800 / 700</td><td>16px / 13px</td></tr><tr><td>底部一句话</td><td>500</td><td>13px</td></tr></tbody></table></div>
+<h4>3.3 尺寸（固定）</h4>
+<ul><li>牌：没有描边；圆角 = 牌宽 × 0.15–0.2（例：54px 宽的开关用 11px，76px 宽的逻辑块用 9px）；牌底厚边 5px（接头、插座 3px，承托物 7px）；厚边下面再加一层很淡的自然阴影（<code>drop-shadow(0 6px 5px rgba(92,70,36,.17))</code>；承托物 <code>0 18px 26px -8px rgba(92,70,36,.26)</code>），让东西像真的放在桌上。Oboe 原版没有阴影，这是我们和它的区别之一。阴影只能淡，不能发黑、不能扩散成一大片。整体要比儿童玩具更收敛：圆角小一点、线细一点、颜色饱和度低一点；但厚度要够，不能显得单薄。</li><li>按下：下沉 4px，厚边变成 1px。</li><li>承托物：圆角 22–26px，下方 6–8px 厚边（承托物颜色加深）。</li><li><b>按钮放哪儿</b>：右上角顶栏只放全局按钮（Rules / Hint / Reset / 下一关）；跟这一局玩法直接相关的操作（Take back、Undo、Check、Run）放在游戏区正下方，离要操作的东西近。</li><li>顶栏按钮：胶囊形，白底，3px 厚边、1px 极淡描边、一层淡阴影，13px/700，高 ≥ 34px；主操作键高 ≥ 50px。</li><li>主操作键（检查 / 运行 / 提交）：用这款游戏的主题色实心（例：Code lock 用钢蓝 <code>#4A6B9C</code><i class="sw" style="background:#4A6B9C"></i>，厚边 <code>#30496F</code><i class="sw" style="background:#30496F"></i>），一屏只有一个。<b>不能用墨色</b>，墨色实心牌已经表示「正确位置」，两者会混淆。</li><li><b>「可以拿起」和「已经放进」是两种状态，必须一眼分开</b>（所有要摆放、拼配、移动的游戏）：<div class="scroll"><table class="stack"><thead><tr><th>状态</th><th>样子</th></tr></thead><tbody><tr><td>可以拿起（在托盘 / 材料区）</td><td>浮起来：5px 厚边 + 淡阴影，稍微歪一点（±3°），像随手放在那里</td></tr><tr><td>已经放进（在槽 / 格子里）</td><td>嵌进去：摆正、下沉 2px、厚边只剩 2px、没有阴影，底部一道很淡的内阴影</td></tr></tbody></table></div><ul><li>  拿走后，材料区原位留一个浅色空框；放回时回到原位。</li></ul></li><li><b>外框、焦点圈、提示圈不能被任何牌盖住</b>：框画在牌的上面一层（不挡点击），框和里面的槽 / 牌之间至少留 10px（要算上牌的厚边和阴影），框不能贴着槽。</li><li><b>按钮的三种可用状态</b>（工具、运算这类要先满足条件才能按的）：还不能用 = 沉下去、变浅（没有厚边阴影）；可以按 = 浮起、主题色、5px 厚边；对当前选择不成立 = 变浅、沉下去、加一道 2.6px 深色斜线，点了轻抖并在底部写原因（例：Workbench 的 ÷）。</li><li><b>运行类的「先布置、再运行」</b>：主按钮（Run）运行中下沉变灰、写 Running；会自己变化的部件要在部件本身上做标记（例：Toy trains 的 ↻ 白色转轴钉），不另放说明牌；跑错后回到布置，失败原因留在底部直到下次运行或重置。</li><li><b>题材可以沿用原版</b>：原版题材本身有趣（比如火车）就保留，只换画法，不为了「不一样」硬换题材。</li><li><b>承托物可以是一块「材质」而不是一个「盒子」</b>：比如一块边缘自然起伏的草皮，没有描边，只靠底下深一档的厚边和柔和阴影托起来。</li><li><b>可以变的地方要一眼看出来</b>：开关、拉杆这类可点的部件做成凸起的白色圆盘 + 深色杆 + 主题色圆头，比轨道、底板都显眼；会自己变的再加一个深色小标。</li><li><b>背景图案要和题材有关</b>：选和这款游戏同一个场景里的东西（例：量杯游戏配橙子片和量勺），不要放只是好看、和题材无关的图形。</li><li><b>读数和刻度不能互相遮挡</b>：读数标签、印章这类盖在控件上的东西，要放在刻度数字旁边，留出至少 8px，不能压住任何刻度数字。</li><li><b>题材物件要有立体感</b>：杯子、罐子这类圆的物件要画出圆口、厚底、明暗和高光，刻度跟着弧度弯，不要画成一块平板（例：Fill the jar 的量杯）。</li><li><b>分组颜色</b>（连线、配对类）：一对 / 一组共用一个颜色，只表示「哪一组」，不表示对错；从这四个里选：黄 <code>#E2A62C</code><i class="sw" style="background:#E2A62C"></i>、珊瑚 <code>#E0705A</code><i class="sw" style="background:#E0705A"></i>、梅紫 <code>#8D5BA6</code><i class="sw" style="background:#8D5BA6"></i>、青绿 <code>#2E8C82</code><i class="sw" style="background:#2E8C82"></i>（不用纯红、纯蓝，它们留给「超了」和「已完成」）。线是圆头圆角的粗管，下面一道深一档厚边，上面一道细高光。</li><li>「目标数」用胶囊表示，三种状态：没到 = 白色胶囊；达标 = 深色实心胶囊；超了 = 白底红色描边胶囊（例：Garden rows 每排左边的目标数）。「正在操作的一行 / 一组」用主题色外框圈住（例：Garden rows 的陶土色 <code>#D2693F</code><i class="sw" style="background:#D2693F"></i>）。</li><li>每款游戏有一个主题色，只用在交互层：主操作键、线、滑块等（例：逻辑门是紫色，Code lock 是钢蓝）。承托物可以用同色系的浅色版本（例：Code lock 锁身 <code>#CCD9EA</code><i class="sw" style="background:#CCD9EA"></i>）。</li><li>最小点击区 44px。</li></ul>
+<h4>3.4 物件语言（固定）</h4>
+<ul><li>空槽 = 承托物上的凹坑：<code>rgba(0,0,0,.14)</code> 底，上沿内阴影 3px。当前行的空槽调亮（<code>rgba(255,255,255,.34)</code>）。</li><li>已填入 = 白色厚牌；选中 / 焦点 = 橙色内圈。</li><li>已完成的材料 = 蓝色实心牌，白字。</li><li>不可用 = 下沉（没有厚边）、变淡。</li><li>线（电线、连线、轨道）：粗线，转角做圆角；两头插进接头（小插座），线不能压到牌、按钮上，也不能从牌底下露出圆头。</li><li>动效只有一个：按下时下沉；过关时有一个和题材相关的小动作（demo 里是锁扣弹开）。打开 reduced-motion 时关掉。</li></ul>
+<h4>3.5 题材材质（每款游戏一套）</h4>
+<p>核对 37 款原版后得出的结论：Oboe 是「<b>一套风格语言 + 每款按题材配材质</b>」，不是全部只用一种材质，也不是每类固定一种。 我们照这个做法：</p>
+<ul><li><b>固定不变的（所有游戏都一样）</b>：3.1 描边色、牌面色、阴影，3.2 字体，3.3 尺寸，3.4 物件形态，第 2 节的页面骨架与按钮。</li><li><b>每款游戏可以变的</b>：页面底色，加一个和题材相关的承托物（盘、板、托盘、桌面等）及其纹理。</li><li><b>留白和安全距离（所有游戏都一样）</b>：<ul><li>顶栏是单独一块区域。下面的内容（包括承托物上伸出来的部分，比如锁梁）离顶栏底部至少 24px；<b>动画状态也要算</b>（例：锁梁弹开后也不能碰到按钮）。</li><li>内容（承托物 + 提示句 + 键盘）是一个整体，<b>在顶栏和底部留白之间垂直居中</b>，不要把键盘压到最底下。底部至少留 60px 空白。</li><li>内容整体往中间收：键盘、按钮组宽度不超过 280–300px，居中；牌比满宽时小一号（例：Code lock 的格子 46×40，键 44 高）。不用像原版那样缩得很小，但不能把屏幕铺满。</li></ul></li><li><b>背景统一有磨砂质感</b>（只作用在背景层，盖在花纹上面，不碰承托物、牌和文字）：<ol><li>一道柔和的光：左上方白色径向渐变，最亮处不透明度 .42，到 60% 处消失；</li><li>底部很淡的暗角：下半部分从 0 过渡到 28% 的「背景深一档色」；</li><li>两层细颗粒：深色颗粒用「背景深一档色」，不用黑色或统一的棕色（feTurbulence fractalNoise，baseFrequency 1.7，numOctaves 1，不透明度 1，颗粒对比 alpha = 2.6 × 噪声 − 1.15，再轻微柔化 feGaussianBlur .25）+ 白色颗粒（baseFrequency 1.9，不透明度 .7，alpha = 2.4 × 噪声 − 1.1，同样柔化）。</li><li>  「背景深一档色」= 同色相、更深更饱和一点：Logic 淡蓝底 <code>#E6EEF8</code><i class="sw" style="background:#E6EEF8"></i> → <code>#A9BDDA</code><i class="sw" style="background:#A9BDDA"></i>；Code lock 粉杏底 <code>#F6E7DE</code><i class="sw" style="background:#F6E7DE"></i> → <code>#D9B5A1</code><i class="sw" style="background:#D9B5A1"></i>；Garden rows 奶油黄底 <code>#F7F1DB</code><i class="sw" style="background:#F7F1DB"></i> → <code>#D4C08B</code><i class="sw" style="background:#D4C08B"></i>；Workbench 薄荷绿底 <code>#E1EEE9</code><i class="sw" style="background:#E1EEE9"></i> → <code>#9FC2B4</code><i class="sw" style="background:#9FC2B4"></i>；Pipe tiles 灰紫底 <code>#E7E6F0</code><i class="sw" style="background:#E7E6F0"></i> → <code>#A9A5C9</code><i class="sw" style="background:#A9A5C9"></i>；Fill the jar 燕麦底 <code>#F1EBE2</code><i class="sw" style="background:#F1EBE2"></i> → <code>#CDBBA0</code><i class="sw" style="background:#CDBBA0"></i>；Toy trains 玫瑰底 <code>#F0E1E3</code><i class="sw" style="background:#F0E1E3"></i> → <code>#C99BA3</code><i class="sw" style="background:#C99BA3"></i>；Crown it 开心果绿底 <code>#E8EBD6</code><i class="sw" style="background:#E8EBD6"></i> → <code>#B3BC8F</code><i class="sw" style="background:#B3BC8F"></i>。</li><li>  目标是毛玻璃：颗粒要细、要软，但在手机正常距离要看得出来（太淡等于没有），凑近看得出、远看只觉得「哑光」，不能像砂纸。做法：写在背景装饰的 SVG 里最后一层。</li></ol></li><li><b>承托物不是必须的，也不一定是一整块底板。按这款游戏「东西放在哪」来选</b>（同一类里也可以不同）：<div class="scroll"><table class="stack"><thead><tr><th>形式</th><th>什么时候用</th><th>例子</th></tr></thead><tbody><tr><td>整块底板</td><td>所有元件都连在一起、要一起看（线路、棋盘、网格）</td><td>Logic Gates 的电路板</td></tr><tr><td>题材物件本身</td><td>题目本身就是一个东西</td><td>Code lock 的锁身</td></tr><tr><td>只给材料一个托盘</td><td>有「待用材料」和「放好的位置」两块：放好的位置直接挖在背景上，材料放进托盘</td><td>Garden rows：花坑在背景上，数字牌在托盘里</td></tr><tr><td>不要承托物</td><td>元件很少、本身就够清楚</td><td>例：只有一个转盘、一根滑杆</td></tr></tbody></table></div><ul><li>  直接放在背景上的槽、坑，用比底色深一点的同色系凹陷表示（例：奶油黄底上的花坑 <code>rgba(150,118,40,.13)</code>），上面嵌进去的牌厚边也跟着底色走。</li></ul></li><li><b>布局不一定是上下结构。</b> 按玩法决定：上下分区（放好的位置在上、材料在下）、单个物件居中、围成一圈、左右对照都可以。不变的只有顶栏、底部一句话和安全距离。</li><li><b>画面分三层，层级要拉开</b>（每做一款都要对着这三层检查一遍）：<div class="scroll"><table class="stack"><thead><tr><th>层</th><th>放什么</th><th>颜色规则（逻辑门的例子）</th></tr></thead><tbody><tr><td>① 背景层（最后面）</td><td>页面底色 + 大而淡的装饰图案</td><td>很浅、低饱和，每类游戏各不相同（逻辑门：淡蓝 <code>#E6EEF8</code><i class="sw" style="background:#E6EEF8"></i>，图案 <code>#DAE5F2</code><i class="sw" style="background:#DAE5F2"></i>），图案几乎融进底色</td></tr><tr><td>② 信息层（背板）</td><td>承托物、板上纹理、螺丝、接头</td><td><b>和底色用反差色</b>：色相明显不同（冷暖相对），饱和度也高一档，但不能深到抢交互层。逻辑门：淡蓝底 <code>#E6EEF8</code><i class="sw" style="background:#E6EEF8"></i> + 暖沙色 <code>#EBDCC2</code><i class="sw" style="background:#EBDCC2"></i>；Code lock：粉杏底 + 钢蓝 <code>#A8C0E2</code><i class="sw" style="background:#A8C0E2"></i></td></tr><tr><td>③ 交互层（最前面）</td><td>能点、能拨、会变的东西，以及它们的每一种状态（开/关、亮/暗、有电/没电）</td><td>白色牌，加游戏主题色（紫 <code>#A39DD0</code><i class="sw" style="background:#A39DD0"></i>、黄 <code>#F4B83A</code><i class="sw" style="background:#F4B83A"></i>），对比最强</td></tr></tbody></table></div><ul><li><b>交互层的"关 / 暗 / 没电"状态也属于交互层</b>，不能用背景层或信息层的颜色（例：没亮的灯不能是米色，要用没电的线同色系浅紫 <code>#D9D6F0</code><i class="sw" style="background:#D9D6F0"></i>）。</li><li>自查方法：把画面眯着眼看，三层应该能一眼分出来；任何两层颜色糊在一起就要调。</li></ul></li><li><b>第一层和第二层用不同色系</b>：底板是暖沙色，线、开关滑块用游戏主题色（例：逻辑门用紫色线 <code>#A497EE</code><i class="sw" style="background:#A497EE"></i>，通电变黄 <code>#FFC12E</code><i class="sw" style="background:#FFC12E"></i>）。不要让底板和线同一个色系。</li><li><b>底色：每类游戏各有自己的底色和花纹，不能都一样。</b> 底色都是很浅、低饱和的颜色，但色相要分开；花纹的题材和<b>排法</b>也要换。已定的：<div class="scroll"><table class="stack"><thead><tr><th>类别</th><th>代表游戏</th><th>底色</th><th>花纹题材</th><th>花纹排法</th></tr></thead><tbody><tr><td>A 逐题作答与揭示</td><td>Code lock</td><td>柔和粉杏 <code>#F6E7DE</code><i class="sw" style="background:#F6E7DE"></i>，图案 <code>#F0DCD0</code><i class="sw" style="background:#F0DCD0"></i>（承托物钢蓝）</td><td>钥匙、锁孔、挂锁</td><td>3 个超大图形从画面边缘探进来，被边缘裁掉一部分</td></tr><tr><td>C 格位设置与约束反馈</td><td>Logic Gates</td><td>淡蓝 <code>#E6EEF8</code><i class="sw" style="background:#E6EEF8"></i>，图案 <code>#DAE5F2</code><i class="sw" style="background:#DAE5F2"></i>（承托物暖沙色 <code>#EBDCC2</code><i class="sw" style="background:#EBDCC2"></i>）</td><td>灯泡、芯片、开关、一段线</td><td>6 个较大元件零散摆在底板上下，角度各不相同</td></tr><tr><td>B 拼配摆放与重排</td><td>Garden rows、Dinner seats</td><td>奶油黄 <code>#F7F1DB</code><i class="sw" style="background:#F7F1DB"></i>，图案 <code>#EFE6C7</code><i class="sw" style="background:#EFE6C7"></i>（承托物鼠尾草绿花坛 <code>#B9D6AE</code><i class="sw" style="background:#B9D6AE"></i>）</td><td>嫩芽、叶子、花盆（Dinner seats 换成茶杯、刀叉、餐巾，同一个底色）</td><td>沿一条斜线排，只在左上和右下两角露出来</td></tr></tbody></table></div></li></ul>
+<div class="scroll"><table class="stack"><thead><tr><th>D 对象操作与分步推演</th><th>Workbench</th><th>淡薄荷绿 <code>#E1EEE9</code><i class="sw" style="background:#E1EEE9"></i>，图案 <code>#D3E4DC</code><i class="sw" style="background:#D3E4DC"></i>，磨砂颗粒 <code>#9FC2B4</code><i class="sw" style="background:#9FC2B4"></i>（承托物暖木色工作台 <code>#E7C59C</code><i class="sw" style="background:#E7C59C"></i>，平涂木纹）</th><th>锤子、锯、尺子、铅笔、钉子</th><th>平躺在底边一排，像放在地上</th></tr></thead><tbody><tr><td>E 轨迹描画与回退</td><td>Pipe tiles</td><td>柔和灰紫 <code>#E7E6F0</code><i class="sw" style="background:#E7E6F0"></i>，图案 <code>#DCDAEA</code><i class="sw" style="background:#DCDAEA"></i>，磨砂颗粒 <code>#A9A5C9</code><i class="sw" style="background:#A9A5C9"></i>（承托物暖陶土色瓷砖墙 <code>#E5BFA6</code><i class="sw" style="background:#E5BFA6"></i>，每块砖微凸）</td><td>阀门手轮、扳手、水滴、一根长水管</td><td>挤在左下角一团，加一根水管沿右边弯下来</td></tr><tr><td>F 数值姿态调节</td><td>Fill the jar</td><td>暖燕麦色 <code>#F1EBE2</code><i class="sw" style="background:#F1EBE2"></i>，图案 <code>#EADCC8</code><i class="sw" style="background:#EADCC8"></i>，磨砂颗粒 <code>#CDBBA0</code><i class="sw" style="background:#CDBBA0"></i>（承托物是题材物件本身：冷色淡青玻璃量杯 <code>#D3E6EA</code><i class="sw" style="background:#D3E6EA"></i>）</td><td>半片橙子、一把量勺（和量杯同一个厨房题材，杯里是橙汁）</td><td>左右两侧各露一个：橙子片从右边、量勺从左边伸进来，不压文字和按钮</td></tr><tr><td>G 布置启动与运行观察</td><td>Toy trains</td><td>灰玫瑰 <code>#F0E1E3</code><i class="sw" style="background:#F0E1E3"></i>，图案 <code>#E6D0D4</code><i class="sw" style="background:#E6D0D4"></i>，磨砂颗粒 <code>#C99BA3</code><i class="sw" style="background:#C99BA3"></i>（承托物：一块边缘不规整、没有描边的草皮，草色 <code>#C6D6A2</code><i class="sw" style="background:#C6D6A2"></i>→<code>#A7BB82</code><i class="sw" style="background:#A7BB82"></i> 有深有浅，细草探出边缘，底下露出泥土边 <code>#8A775A</code><i class="sw" style="background:#8A775A"></i>）</td><td>一条铁轨</td><td>铁轨从草皮后面斜穿过去，只在左上、右下露出两头</td></tr><tr><td>H 轮流行动与应对</td><td>Crown it</td><td>淡开心果绿 <code>#E8EBD6</code><i class="sw" style="background:#E8EBD6"></i>，图案 <code>#DCE1C5</code><i class="sw" style="background:#DCE1C5"></i>，磨砂颗粒 <code>#B3BC8F</code><i class="sw" style="background:#B3BC8F"></i>（承托物冷灰蓝棋盘 <code>#A9B8C6</code><i class="sw" style="background:#A9B8C6"></i>，方格 <code>#EEE7D8</code><i class="sw" style="background:#EEE7D8"></i> / <code>#BCC9D5</code><i class="sw" style="background:#BCC9D5"></i>，格间留缝）</td><td>一只马、一只车</td><td>对角两头：左上一只车，右下一只超大的马被边缘切掉，都在空白处</td></tr></tbody></table></div>
+<ul><li>图案颜色只比底色深一点点，几乎融进底色；没有厚边、没有立体感；不能出现在文字和按钮下面。</li><li>底色和承托物必须是反差色：一冷一暖，或色相相差很远；只差一点饱和度不够，会糊在一起（例：粉杏底 + 钢蓝锁身，淡蓝底 + 暖沙色底板）。</li><li>键、按钮下面的厚边和阴影跟着它所在的那一层变：放在底色上的跟底色走（例：粉杏底上的键厚边 <code>#DDC2B3</code><i class="sw" style="background:#DDC2B3"></i>），放在承托物上的跟承托物走（例：钢蓝锁身上的牌厚边 <code>#6C89B7</code><i class="sw" style="background:#6C89B7"></i>）。</li><li><b>承托物（和底色反差）</b>：见上面三层表。纹理扁平、淡（例：小圆点、细拉丝纹），加一条亮色内边和 7px 下方厚边加淡阴影；可以加题材小零件（螺丝、铆钉、锁孔）。不要用深色。</li><li><b>可操作件要有质感细节</b>：能拨、能拖的部件加小刻纹（例：开关滑块上三道防滑纹，滑槽两边小刻度），颜色用同色系深一档，不另加新颜色。</li><li><b>牌放在浅色底板上</b>：牌底厚边用比底板深两档的颜色（例：<code>#C2AB86</code><i class="sw" style="background:#C2AB86"></i>），保证牌还是最突出的。</li><li><b>底部一句话</b>：13px，放在半透明白色胶囊里（<code>rgba(255,255,255,.8)</code>），压在图案上也看得清。</li><li><b>材质画法</b>：所有材质都用同一套画法——平涂底色 + 一种很淡的纹理（小圆点、拉丝、木纹、草叶）+ 下方深一档厚边 + 一层软阴影；纹理只能做底，不能盖过可点物件。不用深色底。</li><li><b>精细程度统一</b>：每款都停在同一个程度——平面形状，一圈厚边、一层软阴影，最多一道高光；不加和玩法无关的场景细节（墙上挂画、餐具、流苏这类）。认东西需要的特征可以留（例：Dinner seats 里 Ada 的眼镜）。</li><li>注意：Oboe 每类规约里的「设计规范 4 条」，其实是那一类代表游戏的具体数值，不是整类的规定。我们的文档要把「类别交互规则」和「单款游戏的材质」分开写。</li></ul>
+<h3 id="s4">4. 反馈符号表（L4）</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>含义</th><th>Oboe 原来的画法</th><th>我们的画法</th></tr></thead><tbody><tr><td>正确位置</td><td>原位标记</td><td>深色实心牌（<code>--ink</code> 底，白字）</td></tr><tr><td>在别处 / 部分正确</td><td>橙色宝石</td><td>白牌加 4px 橙色内圈</td></tr><tr><td>不在其中 / 排除</td><td>灰色石牌加斜线</td><td>牌下沉（没有厚边），变淡</td></tr><tr><td>达标 / 完成</td><td>手画圈</td><td>目标数放进深色实心胶囊</td></tr><tr><td>超额 / 冲突</td><td>目标数上的红色划线</td><td>目标数放进红色描边胶囊</td></tr><tr><td>已完成的材料</td><td>红色成词牌</td><td>蓝色实心牌</td></tr><tr><td>方向提示</td><td>「HIGHER」红色印章</td><td>深色双线框印章 + 箭头 + HIGHER / LOWER，白底，略歪；不用红色，因为方向不是错误；排除掉的范围画灰色斜线（例：Fill the jar）</td></tr><tr><td>不可用操作</td><td>退色硬币加斜线</td><td>下沉、变淡，原因写在底部一句话里</td></tr><tr><td>已连通</td><td>纽扣缝线</td><td>端点从「白面 + 彩色外圈」变成「整个彩色 + 白色手柄转竖」（例：Pipe tiles 的阀门）</td></tr></tbody></table></div>
+<p>规则：每种反馈都要同时用<b>颜色和形状</b>表达，只换颜色不行。</p>
+<h4>4.1 动效和音效（每个交互时刻都有，沿用 Oboe 的时刻划分）</h4>
+<p>Oboe 的做法：每个交互时刻都配一个声音和一个震动，时刻划分我们照搬。我们换掉的是动效的样子和声音的材质：<b>所有音效都是木头声</b>——敲木块的「咔 / 嗒」和木琴（马林巴）的音，不用电子音、蜂鸣、铃铛。声音全部用 Web Audio 现场合成，不放音频文件。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>时刻</th><th>动效</th><th>音效</th><th>震动（支持的设备）</th></tr></thead><tbody><tr><td>点按钮、切换选中行</td><td>按下沉 4px，松开弹回</td><td>很轻的高音「嗒」（木块 1500Hz，35ms）</td><td>轻</td></tr><tr><td>拿起 / 拿回一块</td><td>牌浮起回到原位</td><td>「嗒」（木块 1180Hz，45ms）</td><td>轻</td></tr><tr><td>放进一块</td><td>从上方 8px 落进槽里，160ms</td><td>「咔」（木块 880Hz，60ms），比拿起低、比拿起实</td><td>中</td></tr><tr><td><b>正反馈：一组拼对</b></td><td>牌<b>从左到右依次跳起</b>：每块间隔 70ms，向上 10px、放大 1.07，360ms，带一点回弹；目标胶囊同时弹一下（1.12）</td><td>每块跳起时一声「咔」，<b>一声比一声高</b>（咔咔咔），最后一个轻轻的木琴音</td><td>成功</td></tr><tr><td><b>负反馈：拼了但不对</b></td><td>整排（连同目标胶囊）<b>左右轻抖两下</b>：±5px 渐弱，340ms；目标胶囊变红描边；<b>牌留在原处不退回</b></td><td>两声闷闷的低音「咚咚」（330Hz → 250Hz），不刺耳</td><td>警告</td></tr><tr><td>不能这样做（满了、不可用）</td><td>那一排轻抖一下</td><td>一声低「咚」（300Hz）</td><td>警告</td></tr><tr><td>把完成的一组退回 / 重来</td><td>牌回到材料区</td><td>两声往下的「嗒嗒」（760 → 600Hz）</td><td>轻</td></tr><tr><td>提示</td><td>被提示的那块往上一跳，出现橙色内圈</td><td>两个轻木琴音往上（C6 → E6）</td><td>轻</td></tr><tr><td><b>过关</b></td><td>所有已完成的牌按顺序再跳一遍，像一道波浪</td><td>一串越来越高的「咔咔咔……」，最后一个木琴上行琶音（C5 E5 G5 C6）</td><td>成功</td></tr><tr><td><b>入场</b>（打开、Reset、下一关）</td><td><b>按空间层次从下往上</b>，总长约 1–1.5 秒：① 背景图案淡入（只在打开页面时）；② 承托物（底板 / 棋盘 / 锁体 / 草皮 / 杯子）从下方 16px、略小一点升起，500ms；③ 承托物上的格子、孔位从中间往外弹出；④ 放在上面的零件（棋子、数字牌、开关、阀门）从上方 28px 落下，落地时轻压扁一下再回弹；⑤ 标记（当前行框、箭头、印章、连好的管子）最后淡入。同一层里不按行扫，而是「离中心近的先出 + 一点固定的随机」，避免死板。题材有现成动作的用题材动作：火车沿支线开进来、果汁倒到当前刻度、扳手依次摆到起始位</td><td>每个零件落地一声很轻的「嗒」（音量只有放下时的 1/4，最多 12 声）；火车是越来越慢的「哐当」 + 停稳一声闷响</td><td>无</td></tr><tr><td>打开 / 关闭弹层</td><td>从下方滑入 / 滑出</td><td>打开「嗒」，关闭两声往下的「嗒嗒」</td><td>轻</td></tr></tbody></table></div>
+<p>规则：</p>
+<ul><li>时刻和动效一一对应，<b>动效和声音同时开始</b>；一串牌跳起时，每一跳都有自己的一声。</li><li>正反馈是「开心地跳」：往上、带回弹、节奏轻快。负反馈是「轻轻摇头」：横向小幅抖动、不放大、不变形、不闪红屏。</li><li>负反馈不惩罚：不清空、不扣分、不长时间停顿，牌留着让玩家自己改；原因写在底部一句话里。</li><li>声音短而轻：单个音效 ≤ 150ms，正反馈一串 ≤ 1s，总音量偏小，不能盖过背景音乐。</li><li>系统开了「减少动态效果」时：去掉跳、抖、落下，只保留颜色和形状变化；声音照常。</li><li>浏览器要等玩家第一次点击后才能发声，所以第一个声音一定挂在玩家的第一次操作上。</li><li>参考实现：所有 demo 共用同一个 <code>SFX</code>（knock = 木块，bar = 木琴）。各款怎么对应：<div class="scroll"><table class="stack"><thead><tr><th>游戏</th><th>正反馈</th><th>负反馈</th><th>中性揭示</th></tr></thead><tbody><tr><td>Garden rows（B）</td><td>一排拼对：牌依次跳 + 咔咔咔；过关全体波浪</td><td>加错：整排抖 + 咚咚</td><td>—</td></tr><tr><td>Code lock（A）</td><td>解开：四块依次跳 + 咔咔咔 + 木琴，锁扣随后弹开</td><td>没填满就提交 / 次数用完：抖 + 咚</td><td>每次提交：这一行依次跳起，每块一声，对位清亮递升、错位中音、不在闷音</td></tr><tr><td>Workbench（D）</td><td>算到目标：最后一块变蓝跳起，吊牌变深色跟着跳，咔咔咔 + 木琴</td><td>不合法运算：那枚工具币轻抖 + 咚，材料和选择都保留；最后一块不对：木块和吊牌轻抖 + 咚咚</td><td>提起「嗒」，合成后新木块落下「咔」，撤一步「嗒嗒」</td></tr><tr><td>Pipe tiles（E）</td><td>接通一对：阀门弹一下、变成实心、手柄转竖，咔 + 木琴音；铺满：水管里流水、阀门依次跳，咔咔咔 + 木琴</td><td>全接通但有空砖：空砖轻抖 + 咚咚</td><td>每画进一格一声很轻的嗒，往回退更低；压断别的水管一声低嗒</td></tr><tr><td>Fill the jar（F）</td><td>答对：标签变深色、杯子跳一下，咔咔咔 + 木琴，蓝色虚线标出正确值</td><td>三次用完：杯子轻抖 + 咚咚，同样标出正确值</td><td>拖动：每过 5% 一声很轻的嗒；没中：方向章「咚」地盖下（不算负反馈，只给方向）</td></tr><tr><td>Toy trains（G）</td><td>进对站：车站弹一下 + 嗒 + 木琴音，一列比一列高；全部到站：有车的车站从左到右依次跳，咔咔咔 + 木琴</td><td>进错站：车站轻抖 + 咚咚，1 秒后火车回到侧线、拉杆回到 Run 之前，原因留在底部</td><td>拨拉杆嗒；行驶时轻轻的嗒嗒；自动道岔翻转咔嗒；运行中 Run 下沉变灰</td></tr><tr><td>Dinner seats（B）</td><td>每坐下一位「咔」；全部满意：客人依次跳 + 咔咔咔 + 木琴</td><td>坐满但有人不满意：只有不满意的人皱眉、冒皱眉气泡、轻抖 + 咚咚，客人不退回</td><td>拿起客人嗒、点空处无效时低咚、点坐下的客人回地毯嗒嗒；入场客人走到地毯上</td></tr><tr><td>Crown it（H）</td><td>兵变成后：后弹一下，白子从左到右依次跳，咔咔咔 + 木琴</td><td>和棋：棋子不动，白子轻抖 + 咚咚，底部一句话说原因（被吃 / 被拦住 / 逼和）</td><td>拿起棋子嗒、落子咔；黑王应手更低的嗒，加一支深灰箭头；Take back 一次退回双方，没得退时下沉变灰</td></tr><tr><td>Logic Gates（C）</td><td>每亮一盏灯一个木琴音（递升）；全亮：元件从左到右依次跳 + 咔咔咔</td><td>灯灭：一声闷咚（不抖，因为不是错误）</td><td>拨开关：上「咔」下「嗒」</td></tr></tbody></table></div></li></ul>
+<h3 id="s5">5. 八类交互约定（沿用 Oboe 的原则，改写措辞）</h3>
+<p>每类写法一样：适用的玩法 → 必须做到 → 不要做。</p>
+<h4>A 逐题作答与揭示（猜词、比大小、认字）</h4>
+<ul><li>必须：答案格和输入键用同一套物件；退格一次只删一格；位数不够时只在底部提醒，草稿保留；有效作答留在原行，反馈画在每个字的原位；线索同步到键盘，后面的作答不能把已知线索覆盖成更弱的状态。</li><li>不要：还有机会时就揭晓答案或自动换题。</li></ul>
+<h4>B 拼配摆放与重排（拼词、排座、剪影）</h4>
+<ul><li>必须：已完成区、当前行、剩余材料区固定分区；已放入的材料不能同时留在材料区；当前行逐格显示，没填满也保留；已完成的部分在整题完成前可以点回取出，并把相关材料退回材料区。</li><li>不要：没成词就整行弹回；用大横幅盖住槽位。</li><li>例子：Garden rows（数字牌种进花坑）和 Dinner seats（客人排到餐桌椅子上）是同一个结构——材料区 → 固定位置 → 随时拿回。排座这种「判定靠相邻关系」的题：房间正俯视摆正，让「谁挨着谁」一眼看清；心愿用图不用字（心 = 要，碎心 = 不要），心用深墨色不用红；坐满才判定，只让不满意的人皱眉，不退回；入场时客人从左边一跳一跳走到地毯（材料区）上。</li></ul>
+<h4>C 格位设置与约束反馈（数独、扫雷、数织、加和格）</h4>
+<ul><li>必须：点一格就在原位循环切换状态（如 空 → 涂 → 叉 → 空），不影响其他格；只在超额的行或列上做标记，底部一句话说清是哪一行或哪一列；改完立即更新，恰好达标才标完成。</li><li>不要：把还没达标的当成错误；因为一处超额就清盘、遮盘或禁止继续改。</li></ul>
+<h4>D 对象操作与分步推演（凑数、排序、装箱）</h4>
+<ul><li>必须：选中的对象提起来；两份材料选好后，在底部写明下一步，如「点一个运算合并 3 和 2」；操作不合法时保留全部材料和当前选择，底部写出具体原因。</li><li>不要：不合法的操作消耗材料；强制重开；把材料染成警告色。</li></ul>
+<h4>E 轨迹描画与回退（连线、寻路、找词、画区域）</h4>
+<ul><li>必须：线和所属端点同色；按住不放沿原路倒回，就删掉之后的线段；画线时覆盖了别的线，倒回后被覆盖的线要恢复原样；进度数字（如已连几组、还剩几格）放在底部，并随当前盘面更新。</li><li>不要：要求先切换到橡皮或撤销；弹确认框打断。</li></ul>
+<h4>F 数值姿态调节（猜百分比、角度、投影、透视）</h4>
+<ul><li>必须：刻度、指针、读数集中在一处；可以连续调节，松手后保留当前值；只有按「检查」才算提交；偏了就在原表盘上给方向（更高或更低）；底部写明上次提交的值和剩余次数。</li><li>不要：把调节中经过的值算作尝试；一次偏差就清零或另开错误页。</li></ul>
+<h4>G 布置启动与运行观察（道岔、编程机器人、传送门）</h4>
+<ul><li>必须：先布置后运行，按「运行」才开始，运行中按钮不能再按；沿实际路径逐段播放，经过的开关同步变化；失败后回到起点，保留原来的布置；失败原因留在状态栏，直到下一次运行。</li><li>不要：只跳出一个结果；归位时清掉失败原因。</li></ul>
+<h4>H 轮流行动与应对（棋类残局、Hex、叠塔）</h4>
+<ul><li>必须：所有状态下沿用同一套棋盘和棋子样式；停局时保留局面，底部一句话说明原因；「撤回」常驻在棋盘正下方（Oboe 放在顶栏，我们挪到离棋盘近的地方），一次撤回玩家一步和对方的应手，并恢复步数、重新允许走子。</li><li>不要：只显示「失败」；盖住棋盘。</li></ul>
+<h4>全类通用</h4>
+<ul><li>每款都要有入场：开局、Reset、下一关都播一次，约 1 秒；入场期间不接受点击（Rules 除外），系统开了「减少动态」就直接显示结果。入场按空间层次从下往上出现：背景 → 承托物 → 格子 → 放在上面的零件 → 标记，同层从中间往外、带一点随机，题材有现成动作的（开进来、倒进去、摆好）优先用题材动作。</li><li>颜色表示归属或状态，不表示对错。</li><li>说明句只有一句，要具体，放在底部。</li><li>不惩罚，可回退，保留进度。</li><li>需要确认的操作，由玩家主动按按钮提交。</li></ul>
+<h3 id="s6">6. 做一款新游戏的步骤</h3>
+<ol><li>判断它属于 A–H 哪一类，读第 5 节那一类的约定，再打开同类的 demo 对着看。</li><li>题材：原版题材好玩就保留，只换画法；换题材时选一个能自然套上同样玩法的日常场景。</li><li>按第 3 节定三层颜色：底色 + 花纹沿用这一类的（第 3.5 节表格），承托物选反差色，交互层用白牌 + 一个主题色。</li><li>按 4.1 把每个交互时刻的动效和木头声配齐，包括入场。</li><li>按钮：顶栏只放 Rules / Hint / Reset / Next round；这一局的操作（Check、Run、Take back）放在游戏区正下方。</li><li>自查：眯眼看三层能不能分开；所有反馈是否同时用了颜色和形状；入场期间点按钮有没有被挡住；精细程度和其他 demo 是否一致。</li></ol></article>
+</div></section>
+<footer class="band foot" style="padding-top:0"><div class="wrap">截图里的界面都来自对应 demo 的开场状态。</div></footer>
+</body>
+</html>
