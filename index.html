@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小游戏视觉规范 v1.0</title>
+<title>小游戏视觉规范 v1.1</title>
 <meta name="claude:search" content="An overview of a visual design spec for small puzzle games in eight categories, with nine playable demo games shown as phone screenshots on soft coloured cards. Each card opens a comparison page of an original screenshot next to a restyled playable version. Below are the key rules (three colour layers, feedback symbols, wooden sound effects, entrance animation) and the full spec text.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
@@ -73,12 +73,20 @@ html{scroll-padding-top:72px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--soft);font-weight:700}.stack td:empty{display:none}
 .card{grid-template-columns:104px minmax(0,1fr)}.card img{width:104px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+.v11{grid-column:1/-1}
+.layers{margin:6px 0 14px}
+.lboard{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;justify-items:center;padding:26px 20px 30px;border-radius:22px;background:#B9D6AE;box-shadow:0 7px 0 #8DB582,0 18px 26px -8px rgba(92,70,36,.26);max-width:460px}
+.linfo{display:grid;place-items:center;min-width:44px;height:30px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,#B9D6AE 55%,#fff);color:#20232E;font:800 14px/1 Manrope,system-ui,sans-serif;box-shadow:0 1.5px 0 #7AA56F,0 2px 4px -2px rgba(32,35,46,.18)}
+.lslot{width:56px;height:56px;border-radius:12px;background:rgba(0,0,0,.14);box-shadow:inset 0 3px 3px rgba(0,0,0,.14)}
+.lpiece{display:grid;place-items:center;width:56px;height:56px;border-radius:11px;background:#fff;color:#20232E;font:800 24px/1 Manrope,system-ui,sans-serif;box-shadow:0 5px 0 #78A06D,0 10px 9px -3px rgba(92,70,36,.25);transform:translateY(-5px)}
+.lcap{display:grid;grid-template-columns:repeat(3,1fr);padding:0 20px;max-width:460px;margin-top:10px;color:var(--soft);font-size:13px;font-weight:700}
+.lcap span{flex:1;text-align:center}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>小游戏视觉规范 v1.0：八类玩法，九个能玩的 demo</h1>
-<p class="lead"><b>Oboe 八类玩法的结构和交互规则保留，视觉层全部换成我们自己的。</b>每类做了一个能玩的 demo（B 类两个）。点卡片打开对比页：左边是原版截图，中间是我们的版本，右边列出改了哪里。所有游戏共用同一套字体、物件画法、反馈符号、木头音效和入场方式，只有底色、承托物和题材按类别变。</p>
+<h1>小游戏视觉规范 v1.1：八类玩法，九个能玩的 demo</h1>
+<p class="lead"><b>Oboe 八类玩法的结构和交互规则保留，视觉层全部换成我们自己的。</b>每类做了一个能玩的 demo（B 类两个）。点卡片打开对比页：左边是原版截图，中间是我们的版本，右边列出改了哪里。所有游戏共用同一套字体、物件画法、反馈符号、木头音效和入场方式，只有底色、承托物和题材按类别变。<br><b>v1.1（12 月 16 日）</b>：开发用 v1.0 批量做了 225 款，试玩后补了高度分层、去描边、新手引导、短文字和按钮主次，见下面「一页看懂」第一块和规范全文最前面一节。demo 还是 v1.0 的画法，和 v1.1 不一致的地方以 v1.1 文字为准。</p>
 <nav class="wall" aria-label="九个 demo"><a class="card" href="demos/A-codelock.html" style="--bg:#F6E7DE;--hold:#A8C0E2">
 <img src="thumbs/codelock.jpg" width="390" height="702" alt="Code lock 的截图" loading="lazy">
 <span class="tag"><b>A</b>逐题作答与揭示</span><span class="nm">Code lock</span><span class="og">原版 Letters</span><span class="ln">猜词换成猜 4 位密码：对位深色牌、在别处橙圈、不在其中下沉变淡</span></a><a class="card" href="demos/B-garden.html" style="--bg:#F7F1DB;--hold:#B9D6AE">
@@ -103,6 +111,14 @@ html{scroll-padding-top:72px}
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2 style="font-size:30px">一页看懂</h2>
 <div class="sum">
+  <div class="box v11">
+    <h3>v1.1 新增：看高度就知道能不能点</h3>
+    <div class="layers" role="img" aria-label="高度示意：题板上有一片很薄的信息、一个凹进去的槽、一块高高凸起的选项">
+      <div class="lboard"><span class="linfo">12</span><span class="lslot"></span><span class="lpiece">3</span></div>
+      <div class="lcap"><span>信息：薄薄一片</span><span>操作区：凹进去</span><span>选项：高高凸起</span></div>
+    </div>
+    <ul><li><b>题板</b>不是必须的，元件少就不要</li><li><b>信息层</b>（线索、目标数、计数）是很薄的一片，不用纯白；<b>放选项的地方</b>凹进去；<b>选项</b>远远高于信息层</li><li><b>不用描边</b>，层次靠颜色深浅、厚边和阴影</li><li><b>第一次玩</b>有 2–4 步引导：周围压暗，圆点提示点哪里；第二次不出现</li><li><b>文字更短</b>：底部一句话一行放得下，Rules 一句目标加几步，Hint 不超过 32 个字符</li><li><b>按钮分主次</b>：一个主题色主按钮，其他白色次按钮，圆角统一</li></ul>
+  </div>
   <div class="box">
     <h3>保留什么，换掉什么</h3>
     <div class="keep">
@@ -131,8 +147,31 @@ html{scroll-padding-top:72px}
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2 style="font-size:30px">规范全文</h2>
 <p class="foot" style="margin:8px 0 0">和开发包里的「规范框架.md」是同一份。开发和帮开发写游戏的 AI 都按这一份做。</p>
-<nav class="toc scroll" aria-label="章节"><a href="#s0">0. 给 AI 的硬性指令</a><a href="#s1">1. 视觉分层：哪些保留，哪些换掉</a><a href="#s2">2. 页面骨架</a><a href="#s3">3. 我们的视觉 tokens</a><a href="#s4">4. 反馈符号表</a><a href="#s5">5. 八类交互约定</a><a href="#s6">6. 做一款新游戏的步骤</a></nav>
-<article class="spec"><blockquote>读者：开发同事，以及帮开发写游戏的 AI。<br>用法：做任何一款新小游戏前，先读完本文件，再读它所属类别（A–H）那一节。本文件里的值优先于 AI 自己的判断。<br>状态：v1.0（2026-12-10）。八类各有一个可玩 demo（B 类两个），文件在 demos/ 里，每条规则后面的「例：」都能在对应 demo 里看到。</blockquote>
+<nav class="toc scroll" aria-label="章节"><a href="#v11">v1.1 更新</a><a href="#s0">0. 给 AI 的硬性指令</a><a href="#s1">1. 视觉分层：哪些保留，哪些换掉</a><a href="#s2">2. 页面骨架</a><a href="#s3">3. 我们的视觉 tokens</a><a href="#s4">4. 反馈符号表</a><a href="#s5">5. 八类交互约定</a><a href="#s6">6. 做一款新游戏的步骤</a></nav>
+<article class="spec"><blockquote>读者：开发同事，以及帮开发写游戏的 AI。<br>用法：做任何一款新小游戏前，先读完本文件，再读它所属类别（A–H）那一节。本文件里的值优先于 AI 自己的判断。<br>状态：v1.1（2026-12-16）。在 v1.0 基础上加了「v1.1 更新」一节，来自 225 款批量产出后的试玩评审。这一节和下文冲突时，以这一节为准。demos/ 里的 9 个样例还是 v1.0 的画法，冲突的地方见这一节最后。</blockquote>
+<h3 id="v11">v1.1 更新（2026-12-16，和下文冲突时以这里为准）</h3>
+<h4>1. 背景</h4>
+<p>不变，照 3.5 节。</p>
+<h4>2. 题板（承托物）不是必须的</h4>
+<p>一般会有一块题板托着整道题，但<b>非必要不要</b>：元件少、本身就清楚的题，直接放在背景上。要不要题板，看「东西放在哪」（3.5 节表格）。</p>
+<h4>3. 高度分层：一眼看高度，就知道能不能点</h4>
+<div class="scroll"><table class="stack"><tr><th>层</th><th>放什么</th><th>高度</th><th>颜色</th></tr><tr><td>背景</td><td>底色 + 花纹</td><td>平</td><td>照 3.5</td></tr><tr><td>题板（可选）</td><td>托着整道题的底板</td><td>6–8px 厚边 + 软阴影</td><td>和底色一冷一暖</td></tr><tr><td><b>信息层</b></td><td>线索卡、目标数、行列计数、顶部计数（如 Sun 2/5）、标签</td><td><b>很薄的一片</b>：1.5px 厚边 + 很淡的阴影（<code>0 2px 4px -2px rgba(32,35,46,.18)</code>）</td><td>题板上：题板色调浅（题板色 55% + 白 45%），<b>不用纯白</b>；题板外：半透明白 <code>rgba(255,255,255,.7)</code>。达标 = 深色实心；超了 = 浅红底 <code><span class="sw" style="background:#FBE3E1"></span>#FBE3E1</code> + 红字</td></tr><tr><td><b>操作区</b></td><td>放选项进去的槽、格、坑</td><td><b>凹进去</b>：没有厚边，上沿内阴影</td><td>题板色深一档</td></tr><tr><td><b>选项</b></td><td>能拿、能点、能拨的东西（牌、积木、棋子、键、开关）</td><td><b>远高于信息层</b>：5px 厚边 + 软阴影</td><td>白色牌 + 主题色</td></tr></table></div>
+<ul><li>选项的厚度至少是信息层的 3 倍。信息层只是「贴在题板上的一片」，不能做成和选项一样的块，否则玩家会以为能点。</li><li>同理，信息不能用和选项一样的纯白（例：#25 白色多米诺和白色目标数混在一起）。</li></ul>
+<h4>4. 不用描边</h4>
+<p>层与层之间靠颜色深浅、厚边和阴影区分，不加描边。v1.0 里的描边一律去掉：顶栏按钮的 1px 描边、「超了」的红色描边胶囊（改成浅红底 + 红字）、「快到了」的橙色圈（改成浅橙底）。保留的只有选中 / 焦点的橙色内圈。新手引导也不用圈，用压暗 + 圆点动画。</p>
+<h4>5. 第一次玩：一步一步引导</h4>
+<ul><li>每款游戏<b>第一次</b>打开第 1 关时自动开始；第二次就不再出现。Rules 里放一个 Show me how，可以重看。</li><li>2–4 步。每一步：要点的那个东西周围压暗（<code>rgba(32,35,46,.28)</code>），它上面一个白色圆点一缩一放地提示点这里，不加描边；底部一句话说这一步做什么。玩家做对了自动进下一步；只是解释的那一步，点 Next ›。</li><li>玩家中途按 Hint 或 Reset，引导结束。</li><li>每款游戏要提供两样数据：<code>goal</code>（一句目标）和 <code>steps</code>（每步：指向谁、一句话、是「点它」还是「看完点 Next」）。参考实现：Folio 的 <code>variants/guides.js</code>。</li></ul>
+<h4>6. 文字更短</h4>
+<ul><li><b>底部一句话</b>：一行放得下（英文 ≤ 46 个字符）。开局 = 一句目标；操作后 = 一句反馈。不写操作说明。</li><li><b>Rules</b>：第一条是一句目标，后面是引导的 2–4 步，每条一句。不写长段落。</li><li><b>Hint</b>：≤ 32 个字符，直接说做什么，不加「Hint:」前缀（例：<code>Moon → row 1, col 5</code>）。</li><li><b>玩法变化</b>：不为了和原版不一样硬加规则。最多一个变化，并且能用一句话说清。</li></ul>
+<h4>7. 按钮分主次</h4>
+<ul><li><b>主按钮</b>：主题色实心 + 厚边。一屏只有一个（Check、Run、Rotate、Got it 这类）。</li><li><b>次按钮</b>：白底、墨色字，同样的厚边和阴影（Take back、Undo、Show me how 这类）。</li><li>所有按钮<b>同一个圆角 14px</b>（顶栏的 Rules / Hint / Reset 小胶囊除外）。</li><li>不能按时：下沉、变灰。过关后这一局的按钮全部变灰。</li></ul>
+<h4>8. 布局</h4>
+<ul><li>题板和它的按钮是一组：按钮在题板正下方 18px，整组在顶栏和底部一句话之间上下居中。</li><li>题板和上下的线索区、材料区、键盘之间至少 22px。</li></ul>
+<h4>9. 过关</h4>
+<p>不撒彩纸。已完成的牌原地依次跳一遍；底部写一句完整的结果，后面的提示不能盖掉它；这一局的按钮变灰。</p>
+<h4>10. demos/ 里和 v1.1 不一致的地方</h4>
+<p>样例还没按 v1.1 重画，照抄时注意：目标数胶囊是纯白、超了用红色描边；顶栏按钮有 1px 描边；没有新手引导；部分底部一句话是操作说明。这些都按上面 1–9 条改。</p>
+
 <h3 id="s0">0. 给 AI 的硬性指令</h3>
 <ol><li>先判断游戏属于 A–H 哪一类，然后按那一类的「交互约定」实现，一条都不能少。</li><li>只用第 3 节里的 tokens（颜色、字体、描边、阴影、圆角）。不要自己另配颜色，不要用系统默认按钮。</li><li>页面骨架固定按第 2 节摆：顶栏 → 棋盘区 → 底部一句话。</li><li>反馈一律出现在原位。不弹窗，不整屏变红，不另开错误页，不自动清盘。</li><li>每款游戏按题材从材质库里选一个承托材质（见 3.5），其他一律用固定 tokens。</li><li>不要用 Oboe 的色值、Souvenir 字体，也不要照搬它某一款游戏的材质画法，或它的皇冠、印章、宝石等符号。</li></ol>
 <h3 id="s1">1. 视觉分层：哪些保留，哪些换掉</h3>
@@ -148,7 +187,7 @@ html{scroll-padding-top:72px}
 │   [主操作按钮，如 检查/运行] │  ← 只有需要主动提交的类别才有
 │     底部一句话反馈 / 说明    │  ← 永远在这里，不遮棋盘
 └──────────────────────────┘</pre>
-<ul><li>视口：竖屏卡片，demo 里是 390 × 702，内边距 上 18 / 左右 20 / 下 44px；留白和安全距离见 3.5。</li><li>规则说明：底部弹层，最多四句，一个 Got it 关闭按钮。</li><li>完成状态：棋盘留在原位，过关动作（见 4.1）播完后顶栏出现 Next round，Hint 隐藏；底部一句话写结果。</li></ul>
+<ul><li>视口：竖屏卡片，demo 里是 390 × 702，内边距 上 18 / 左右 20 / 下 44px；留白和安全距离见 3.5。</li><li>规则说明：底部弹层，一句目标 + 2–4 步短句；Show me how（次按钮，重看引导）+ Got it（主按钮）。</li><li>完成状态：棋盘留在原位，过关动作（见 4.1）播完后顶栏出现 Next round，Hint 隐藏；底部一句话写结果。</li></ul>
 <h3 id="s3">3. 我们的视觉 tokens（暂名 Soft Block）</h3>
 <h4>3.1 颜色（固定）</h4>
 <div class="scroll"><table class="stack"><thead><tr><th>token</th><th>用途</th><th>值</th></tr></thead><tbody><tr><td><code>--ink</code></td><td>主文字 / 实心反馈</td><td><code>#20232E</code><i class="sw" style="background:#20232E"></i></td></tr><tr><td><code>--soft</code></td><td>次要文字</td><td><code>#5B6072</code><i class="sw" style="background:#5B6072"></i></td></tr><tr><td><code>--face</code></td><td>所有可点物件的牌面</td><td><code>#FFFFFF</code><i class="sw" style="background:#FFFFFF"></i></td></tr><tr><td><code>--lipc</code></td><td>牌底厚边</td><td><b>不固定</b>：等于承托物颜色加深（例：天蓝面板 <code>#A9CBF2</code><i class="sw" style="background:#A9CBF2"></i> → <code>#7FA3D3</code><i class="sw" style="background:#7FA3D3"></i>）</td></tr><tr><td><code>--near</code> / <code>--nearlip</code></td><td>「在别处」橙圈 / 它的厚边</td><td><code>#F08A24</code><i class="sw" style="background:#F08A24"></i> / <code>#C2650E</code><i class="sw" style="background:#C2650E"></i></td></tr><tr><td><code>--done</code> / <code>--donelip</code></td><td>已完成的材料（成词、已连通）</td><td><code>#2F5FD0</code><i class="sw" style="background:#2F5FD0"></i> / <code>#1F3F99</code><i class="sw" style="background:#1F3F99"></i></td></tr><tr><td><code>--warn</code></td><td>超额 / 冲突，只用在局部，不铺满画面</td><td><code>#E5484D</code><i class="sw" style="background:#E5484D"></i></td></tr><tr><td>归属色 1–5</td><td>同一组用同色，<b>不表示对错</b></td><td><code>#2F6BEA</code><i class="sw" style="background:#2F6BEA"></i> <code>#F08A24</code><i class="sw" style="background:#F08A24"></i> <code>#E5484D</code><i class="sw" style="background:#E5484D"></i> <code>#12957F</code><i class="sw" style="background:#12957F"></i> <code>#8E5BE8</code><i class="sw" style="background:#8E5BE8"></i></td></tr><tr><td><code>--bg</code> / 承托物</td><td>每款游戏自己定（见 3.5）</td><td>—</td></tr></tbody></table></div>
@@ -156,7 +195,7 @@ html{scroll-padding-top:72px}
 <p>Manrope（Google Fonts，开源 OFL），后备字体 <code>system-ui, sans-serif</code>。利落的几何无衬线体，比圆体更成熟，不要用圆体（显得像儿童游戏）。不用斜体。字重：标题和牌上的字 800，按钮和标签 700，句子 500。短标签（ON/OFF、AND）加一点字距（0.06–0.12em）。</p>
 <div class="scroll"><table class="stack"><thead><tr><th>角色</th><th>字重</th><th>字号</th></tr></thead><tbody><tr><td>牌面字母 / 数字</td><td>800</td><td>24–28px</td></tr><tr><td>顶栏状态 / 按钮</td><td>800 / 700</td><td>16px / 13px</td></tr><tr><td>底部一句话</td><td>500</td><td>13px</td></tr></tbody></table></div>
 <h4>3.3 尺寸（固定）</h4>
-<ul><li>牌：没有描边；圆角 = 牌宽 × 0.15–0.2（例：54px 宽的开关用 11px，76px 宽的逻辑块用 9px）；牌底厚边 5px（接头、插座 3px，承托物 7px）；厚边下面再加一层很淡的自然阴影（<code>drop-shadow(0 6px 5px rgba(92,70,36,.17))</code>；承托物 <code>0 18px 26px -8px rgba(92,70,36,.26)</code>），让东西像真的放在桌上。Oboe 原版没有阴影，这是我们和它的区别之一。阴影只能淡，不能发黑、不能扩散成一大片。整体要比儿童玩具更收敛：圆角小一点、线细一点、颜色饱和度低一点；但厚度要够，不能显得单薄。</li><li>按下：下沉 4px，厚边变成 1px。</li><li>承托物：圆角 22–26px，下方 6–8px 厚边（承托物颜色加深）。</li><li><b>按钮放哪儿</b>：右上角顶栏只放全局按钮（Rules / Hint / Reset / 下一关）；跟这一局玩法直接相关的操作（Take back、Undo、Check、Run）放在游戏区正下方，离要操作的东西近。</li><li>顶栏按钮：胶囊形，白底，3px 厚边、1px 极淡描边、一层淡阴影，13px/700，高 ≥ 34px；主操作键高 ≥ 50px。</li><li>主操作键（检查 / 运行 / 提交）：用这款游戏的主题色实心（例：Code lock 用钢蓝 <code>#4A6B9C</code><i class="sw" style="background:#4A6B9C"></i>，厚边 <code>#30496F</code><i class="sw" style="background:#30496F"></i>），一屏只有一个。<b>不能用墨色</b>，墨色实心牌已经表示「正确位置」，两者会混淆。</li><li><b>「可以拿起」和「已经放进」是两种状态，必须一眼分开</b>（所有要摆放、拼配、移动的游戏）：<div class="scroll"><table class="stack"><thead><tr><th>状态</th><th>样子</th></tr></thead><tbody><tr><td>可以拿起（在托盘 / 材料区）</td><td>浮起来：5px 厚边 + 淡阴影，稍微歪一点（±3°），像随手放在那里</td></tr><tr><td>已经放进（在槽 / 格子里）</td><td>嵌进去：摆正、下沉 2px、厚边只剩 2px、没有阴影，底部一道很淡的内阴影</td></tr></tbody></table></div><ul><li>  拿走后，材料区原位留一个浅色空框；放回时回到原位。</li></ul></li><li><b>外框、焦点圈、提示圈不能被任何牌盖住</b>：框画在牌的上面一层（不挡点击），框和里面的槽 / 牌之间至少留 10px（要算上牌的厚边和阴影），框不能贴着槽。</li><li><b>按钮的三种可用状态</b>（工具、运算这类要先满足条件才能按的）：还不能用 = 沉下去、变浅（没有厚边阴影）；可以按 = 浮起、主题色、5px 厚边；对当前选择不成立 = 变浅、沉下去、加一道 2.6px 深色斜线，点了轻抖并在底部写原因（例：Workbench 的 ÷）。</li><li><b>运行类的「先布置、再运行」</b>：主按钮（Run）运行中下沉变灰、写 Running；会自己变化的部件要在部件本身上做标记（例：Toy trains 的 ↻ 白色转轴钉），不另放说明牌；跑错后回到布置，失败原因留在底部直到下次运行或重置。</li><li><b>题材可以沿用原版</b>：原版题材本身有趣（比如火车）就保留，只换画法，不为了「不一样」硬换题材。</li><li><b>承托物可以是一块「材质」而不是一个「盒子」</b>：比如一块边缘自然起伏的草皮，没有描边，只靠底下深一档的厚边和柔和阴影托起来。</li><li><b>可以变的地方要一眼看出来</b>：开关、拉杆这类可点的部件做成凸起的白色圆盘 + 深色杆 + 主题色圆头，比轨道、底板都显眼；会自己变的再加一个深色小标。</li><li><b>背景图案要和题材有关</b>：选和这款游戏同一个场景里的东西（例：量杯游戏配橙子片和量勺），不要放只是好看、和题材无关的图形。</li><li><b>读数和刻度不能互相遮挡</b>：读数标签、印章这类盖在控件上的东西，要放在刻度数字旁边，留出至少 8px，不能压住任何刻度数字。</li><li><b>题材物件要有立体感</b>：杯子、罐子这类圆的物件要画出圆口、厚底、明暗和高光，刻度跟着弧度弯，不要画成一块平板（例：Fill the jar 的量杯）。</li><li><b>分组颜色</b>（连线、配对类）：一对 / 一组共用一个颜色，只表示「哪一组」，不表示对错；从这四个里选：黄 <code>#E2A62C</code><i class="sw" style="background:#E2A62C"></i>、珊瑚 <code>#E0705A</code><i class="sw" style="background:#E0705A"></i>、梅紫 <code>#8D5BA6</code><i class="sw" style="background:#8D5BA6"></i>、青绿 <code>#2E8C82</code><i class="sw" style="background:#2E8C82"></i>（不用纯红、纯蓝，它们留给「超了」和「已完成」）。线是圆头圆角的粗管，下面一道深一档厚边，上面一道细高光。</li><li>「目标数」用胶囊表示，三种状态：没到 = 白色胶囊；达标 = 深色实心胶囊；超了 = 白底红色描边胶囊（例：Garden rows 每排左边的目标数）。「正在操作的一行 / 一组」用主题色外框圈住（例：Garden rows 的陶土色 <code>#D2693F</code><i class="sw" style="background:#D2693F"></i>）。</li><li>每款游戏有一个主题色，只用在交互层：主操作键、线、滑块等（例：逻辑门是紫色，Code lock 是钢蓝）。承托物可以用同色系的浅色版本（例：Code lock 锁身 <code>#CCD9EA</code><i class="sw" style="background:#CCD9EA"></i>）。</li><li>最小点击区 44px。</li></ul>
+<ul><li>牌：没有描边；圆角 = 牌宽 × 0.15–0.2（例：54px 宽的开关用 11px，76px 宽的逻辑块用 9px）；牌底厚边 5px（接头、插座 3px，承托物 7px）；厚边下面再加一层很淡的自然阴影（<code>drop-shadow(0 6px 5px rgba(92,70,36,.17))</code>；承托物 <code>0 18px 26px -8px rgba(92,70,36,.26)</code>），让东西像真的放在桌上。Oboe 原版没有阴影，这是我们和它的区别之一。阴影只能淡，不能发黑、不能扩散成一大片。整体要比儿童玩具更收敛：圆角小一点、线细一点、颜色饱和度低一点；但厚度要够，不能显得单薄。</li><li>按下：下沉 4px，厚边变成 1px。</li><li>承托物：圆角 22–26px，下方 6–8px 厚边（承托物颜色加深）。</li><li><b>按钮放哪儿</b>：右上角顶栏只放全局按钮（Rules / Hint / Reset / 下一关）；跟这一局玩法直接相关的操作（Take back、Undo、Check、Run）放在游戏区正下方，离要操作的东西近。</li><li>顶栏按钮：胶囊形，白底，3px 厚边、一层淡阴影，13px/700，高 ≥ 34px；主操作键高 ≥ 50px。</li><li>主操作键（检查 / 运行 / 提交）：用这款游戏的主题色实心（例：Code lock 用钢蓝 <code>#4A6B9C</code><i class="sw" style="background:#4A6B9C"></i>，厚边 <code>#30496F</code><i class="sw" style="background:#30496F"></i>），一屏只有一个。<b>不能用墨色</b>，墨色实心牌已经表示「正确位置」，两者会混淆。</li><li><b>「可以拿起」和「已经放进」是两种状态，必须一眼分开</b>（所有要摆放、拼配、移动的游戏）：<div class="scroll"><table class="stack"><thead><tr><th>状态</th><th>样子</th></tr></thead><tbody><tr><td>可以拿起（在托盘 / 材料区）</td><td>浮起来：5px 厚边 + 淡阴影，稍微歪一点（±3°），像随手放在那里</td></tr><tr><td>已经放进（在槽 / 格子里）</td><td>嵌进去：摆正、下沉 2px、厚边只剩 2px、没有阴影，底部一道很淡的内阴影</td></tr></tbody></table></div><ul><li>  拿走后，材料区原位留一个浅色空框；放回时回到原位。</li></ul></li><li><b>外框、焦点圈、提示圈不能被任何牌盖住</b>：框画在牌的上面一层（不挡点击），框和里面的槽 / 牌之间至少留 10px（要算上牌的厚边和阴影），框不能贴着槽。</li><li><b>按钮的三种可用状态</b>（工具、运算这类要先满足条件才能按的）：还不能用 = 沉下去、变浅（没有厚边阴影）；可以按 = 浮起、主题色、5px 厚边；对当前选择不成立 = 变浅、沉下去、加一道 2.6px 深色斜线，点了轻抖并在底部写原因（例：Workbench 的 ÷）。</li><li><b>运行类的「先布置、再运行」</b>：主按钮（Run）运行中下沉变灰、写 Running；会自己变化的部件要在部件本身上做标记（例：Toy trains 的 ↻ 白色转轴钉），不另放说明牌；跑错后回到布置，失败原因留在底部直到下次运行或重置。</li><li><b>题材可以沿用原版</b>：原版题材本身有趣（比如火车）就保留，只换画法，不为了「不一样」硬换题材。</li><li><b>承托物可以是一块「材质」而不是一个「盒子」</b>：比如一块边缘自然起伏的草皮，没有描边，只靠底下深一档的厚边和柔和阴影托起来。</li><li><b>可以变的地方要一眼看出来</b>：开关、拉杆这类可点的部件做成凸起的白色圆盘 + 深色杆 + 主题色圆头，比轨道、底板都显眼；会自己变的再加一个深色小标。</li><li><b>背景图案要和题材有关</b>：选和这款游戏同一个场景里的东西（例：量杯游戏配橙子片和量勺），不要放只是好看、和题材无关的图形。</li><li><b>读数和刻度不能互相遮挡</b>：读数标签、印章这类盖在控件上的东西，要放在刻度数字旁边，留出至少 8px，不能压住任何刻度数字。</li><li><b>题材物件要有立体感</b>：杯子、罐子这类圆的物件要画出圆口、厚底、明暗和高光，刻度跟着弧度弯，不要画成一块平板（例：Fill the jar 的量杯）。</li><li><b>分组颜色</b>（连线、配对类）：一对 / 一组共用一个颜色，只表示「哪一组」，不表示对错；从这四个里选：黄 <code>#E2A62C</code><i class="sw" style="background:#E2A62C"></i>、珊瑚 <code>#E0705A</code><i class="sw" style="background:#E0705A"></i>、梅紫 <code>#8D5BA6</code><i class="sw" style="background:#8D5BA6"></i>、青绿 <code>#2E8C82</code><i class="sw" style="background:#2E8C82"></i>（不用纯红、纯蓝，它们留给「超了」和「已完成」）。线是圆头圆角的粗管，下面一道深一档厚边，上面一道细高光。</li><li>「目标数」用胶囊表示，三种状态：没到 = 白色胶囊；达标 = 深色实心胶囊；超了 = 白底红色描边胶囊（例：Garden rows 每排左边的目标数）。「正在操作的一行 / 一组」用主题色外框圈住（例：Garden rows 的陶土色 <code>#D2693F</code><i class="sw" style="background:#D2693F"></i>）。</li><li>每款游戏有一个主题色，只用在交互层：主操作键、线、滑块等（例：逻辑门是紫色，Code lock 是钢蓝）。承托物可以用同色系的浅色版本（例：Code lock 锁身 <code>#CCD9EA</code><i class="sw" style="background:#CCD9EA"></i>）。</li><li>最小点击区 44px。</li></ul>
 <h4>3.4 物件语言（固定）</h4>
 <ul><li>空槽 = 承托物上的凹坑：<code>rgba(0,0,0,.14)</code> 底，上沿内阴影 3px。当前行的空槽调亮（<code>rgba(255,255,255,.34)</code>）。</li><li>已填入 = 白色厚牌；选中 / 焦点 = 橙色内圈。</li><li>已完成的材料 = 蓝色实心牌，白字。</li><li>不可用 = 下沉（没有厚边）、变淡。</li><li>线（电线、连线、轨道）：粗线，转角做圆角；两头插进接头（小插座），线不能压到牌、按钮上，也不能从牌底下露出圆头。</li><li>动效只有一个：按下时下沉；过关时有一个和题材相关的小动作（demo 里是锁扣弹开）。打开 reduced-motion 时关掉。</li></ul>
 <h4>3.5 题材材质（每款游戏一套）</h4>
