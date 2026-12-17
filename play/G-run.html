@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fruit Shed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#20232E; --soft:#5B6072; --near:#F08A24; --done:#2F5FD0; --warn:#E5484D; --warn-bg:#FBE3E1;
+  --theme:#5E8C31; --theme-d:#45691F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#E7E1D7;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#card{position:relative;width:390px;height:702px;overflow:hidden;border-radius:28px;box-shadow:0 24px 60px rgba(92,70,40,.16),0 4px 14px rgba(92,70,40,.08);touch-action:none;-webkit-user-select:none;user-select:none;background:#E9DBC5}
+#cv{position:absolute;inset:0;width:390px;height:702px;display:block}
+.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* top bar floats on the wall */
+#top{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 12px 0 18px;pointer-events:none}
+#title{display:flex;flex-direction:column;line-height:1.1}
+#title b{font-weight:800;font-size:17px;letter-spacing:-.01em}
+#title span{font-weight:700;font-size:12px;color:var(--soft);margin-top:2px}
+#tools{display:flex;gap:6px;pointer-events:auto}
+.btn{position:relative;height:36px;padding:0 12px;border:0;border-radius:14px;background:#fff;color:var(--ink);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 2px 0 rgba(120,92,60,.16),0 6px 14px rgba(120,92,60,.10);transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.btn::before{content:"";position:absolute;inset:-4px -2px}
+.btn:active{transform:translateY(1px) scale(.96)}
+.btn.primary{background:var(--theme);color:#fff;box-shadow:0 3px 0 var(--theme-d),0 8px 16px rgba(69,105,31,.22)}
+.btn[hidden]{display:none}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+#run{position:absolute;left:50%;top:580px;width:136px;height:46px;margin-left:-68px;font-size:16px;border-radius:14px}
+#line{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:350px;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none;top:640px;height:32px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 10px -4px rgba(32,35,46,.16);font:500 13.5px/32px Manrope,system-ui,sans-serif;color:var(--ink);white-space:nowrap;transition:opacity .2s}
+#line:empty{display:none}
+#line .s{color:var(--soft)}
+/* guide */
+#ghole{position:absolute;pointer-events:none;border-radius:40px;box-shadow:0 0 0 1200px rgba(32,35,46,.28);opacity:0;transition:opacity .25s, left .3s, top .3s, width .3s, height .3s}
+#gdot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(32,35,46,.3);pointer-events:none;opacity:0}
+#gnext{position:absolute;left:50%;top:612px;height:32px;padding:0 18px;margin-left:-38px;border:0;border-radius:16px;background:var(--theme);color:#fff;font:700 13px Manrope,system-ui,sans-serif;
+  box-shadow:0 3px 0 var(--theme-d);cursor:pointer;animation:wob 1.6s ease-in-out infinite}
+#gnext::before{content:"";position:absolute;inset:-6px -4px}
+#gnext[hidden]{display:none}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* rules sheet */
+#rules{position:absolute;inset:0;background:rgba(32,35,46,.28);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+#rules.on{opacity:1;pointer-events:auto}
+#sheet{width:100%;background:#FBF8F3;border-radius:24px 24px 0 0;padding:22px 22px 24px;transform:translateY(30px);transition:transform .3s cubic-bezier(.3,1.4,.5,1);box-shadow:0 -10px 30px rgba(92,70,40,.12)}
+#rules.on #sheet{transform:none}
+#sheet h2{margin:0 0 6px;font-weight:800;font-size:19px}
+#sheet p{margin:0 0 14px;font-weight:500;font-size:15px;color:var(--soft)}
+#sheet ol{margin:0 0 18px;padding-left:20px;font-weight:500;font-size:14.5px;line-height:1.5}
+#sheet ol li{margin-bottom:6px}
+#sheet .row{display:flex;gap:10px}
+#sheet .row .btn{height:44px;flex:1;font-size:14px}
+@media (prefers-reduced-motion: reduce){ #gnext{animation:none} .btn,#sheet,#ghole{transition:none} }
+</style>
+</head>
+<body>
+<div id="card">
+  <canvas id="cv" width="390" height="702" aria-label="Fruit sorting wall in an orchard shed"></canvas>
+  <svg class="deco" viewBox="0 0 390 702" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="fr-light" cx="22%" cy="10%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".40"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fr-shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#C4A982" stop-opacity="0"/><stop offset="1" stop-color="#C4A982" stop-opacity=".22"/></linearGradient>
+      <filter id="fr-dark" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.769  0 0 0 0 0.663  0 0 0 0 0.51  2.6 0 0 0 -1.15"/><feGaussianBlur stdDeviation=".25"/></filter>
+      <filter id="fr-lite" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 2.4 0 0 -1.1"/><feGaussianBlur stdDeviation=".25"/></filter>
+    </defs>
+    <rect x="-60" y="-60" width="510" height="822" fill="url(#fr-light)"/>
+    <rect x="-60" y="-60" width="510" height="822" fill="url(#fr-shade)"/>
+    <rect x="-60" y="-60" width="510" height="822" filter="url(#fr-dark)" opacity=".55"/>
+    <rect x="-60" y="-60" width="510" height="822" filter="url(#fr-lite)" opacity=".5"/>
+  </svg>
+  <div id="top">
+    <div id="title"><b>Fruit Shed</b><span id="lvl">Load 1/5</span></div>
+    <div id="tools">
+      <button class="btn" id="bRules">Rules</button>
+      <button class="btn" id="bHint">Hint</button>
+      <button class="btn" id="bReset">Reset</button>
+      <button class="btn primary" id="bNext" hidden>Next round</button>
+    </div>
+  </div>
+  <button class="btn primary" id="run">Run</button>
+  <div id="line"></div>
+  <div id="ghole"></div>
+  <div id="gdot"></div>
+  <button id="gnext" hidden>Next</button>
+  <div id="rules" aria-hidden="true">
+    <div id="sheet" role="dialog" aria-label="Rules">
+      <h2>Fruit Shed</h2>
+      <p>Send every fruit into the basket with its tag.</p>
+      <ol>
+        <li>Drag a green handle to swing its spout left or right, or just tap it.</li>
+        <li>Press Run. Crates take turns from left to right and drop fruit by number.</li>
+        <li>Spouts with an iron weight tip over each time a fruit rolls through.</li>
+      </ol>
+      <div class="row"><button class="btn" id="bShow">Show me how</button><button class="btn primary" id="bGot">Got it</button></div>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ============================================================
+   LEVEL DATA
+   Lattice: row r, column k (k has the same parity in a row).
+   A fruit at (r,k) goes to (r+1,k-1) [dir 0] or (r+1,k+1) [dir 1].
+   Node types: 'L' spout the player sets, 'R' rocker spout (player sets it,
+   then it flips after every fruit), '<' / '>' fixed deflector.
+   After the last row the fruit drops at column k: basket there, or the floor.
+   Crates take turns left to right; inside a crate, fruit go in listed order.
+   Every level was checked by the brute-force solver below: exactly one layout works.
+   ============================================================ */
+const LEVELS=[
+ {goal:'Send each fruit to the basket with its tag',
+  rows:2,crates:[{k:-1,fruits:['lemon']},{k:1,fruits:['apple']}],
+  nodes:{'0,-1':'L','0,1':'L','1,-2':'<','1,0':'<','1,2':'>'},
+  baskets:[{k:-3,fruit:'lemon'},{k:3,fruit:'apple'}],
+  start:{'0,-1':1,'0,1':0}},
+ {goal:'Keep the three fruit on their own tracks',
+  rows:3,crates:[{k:-2,fruits:['peach']},{k:0,fruits:['pear']},{k:2,fruits:['plum']}],
+  nodes:{'0,-2':'<','0,0':'L','0,2':'>','1,-3':'L','1,-1':'<','1,1':'<','1,3':'<','2,-4':'>','2,-2':'>','2,0':'L','2,2':'L'},
+  baskets:[{k:-3,fruit:'peach'},{k:1,fruit:'pear'},{k:3,fruit:'plum'}],
+  start:{'0,0':0,'1,-3':1,'2,0':0,'2,2':0}},
+ {goal:'The weighted spout tips after each fruit',
+  rows:3,crates:[{k:-2,fruits:['orange']},{k:2,fruits:['grape']}],
+  nodes:{'0,-2':'>','0,2':'<','1,-1':'L','1,1':'L','2,-2':'<','2,0':'R','2,2':'>'},
+  baskets:[{k:-1,fruit:'grape'},{k:1,fruit:'orange'}],
+  start:{'1,-1':0,'1,1':1,'2,0':0}},
+ {goal:'Crates take turns, left to right',
+  rows:4,crates:[{k:-2,fruits:['cherry','lemon']},{k:0,fruits:['grape']},{k:2,fruits:['lemon']}],
+  nodes:{'0,-2':'L','0,0':'L','0,2':'<','1,-3':'<','1,-1':'R','1,1':'L','2,-4':'>','2,-2':'L','2,0':'R','2,2':'<','3,-3':'>','3,-1':'L','3,1':'L'},
+  baskets:[{k:-2,fruit:'grape'},{k:0,fruit:'cherry'},{k:2,fruit:'lemon'}],
+  start:{'0,-2':1,'0,0':1,'1,-1':0,'1,1':1,'2,-2':0,'2,0':0,'3,-1':0,'3,1':0}},
+ {goal:'Five fruit, two rockers, three baskets',
+  rows:4,crates:[{k:-2,fruits:['cherry','mango']},{k:0,fruits:['pear']},{k:2,fruits:['mango','pear']}],
+  nodes:{'0,-2':'>','0,0':'L','0,2':'<','1,-1':'L','1,1':'R','2,-2':'R','2,0':'<','2,2':'L','3,-3':'L','3,-1':'L','3,1':'<','3,3':'L'},
+  baskets:[{k:-4,fruit:'cherry'},{k:0,fruit:'mango'},{k:4,fruit:'pear'}],
+  start:{'0,0':1,'1,-1':1,'1,1':1,'2,-2':1,'2,2':0,'3,-3':0,'3,-1':0,'3,3':0}},
+];
+/* Each load brings its own fruit (a new face every load; pairings and solutions untouched).
+   name = word in sentences, adj = word before "basket", tag = cloth ribbon (group colour),
+   spin = how fast it turns while rolling (odd shapes tumble slower than round ones). */
+const FRUIT={
+  lemon: {name:'lemon', hi:'#F8DB7E',mid:'#E2A62C',lo:'#B47A14',tag:'#E2A62C',spin:1},
+  apple: {name:'apple', hi:'#F4A38E',mid:'#E0705A',lo:'#A6493A',tag:'#E0705A',spin:1},
+  plum:  {name:'plum',  hi:'#B892CF',mid:'#8D5BA6',lo:'#5C3872',tag:'#8D5BA6',spin:1},
+  peach: {name:'peach', hi:'#FEE6C2',mid:'#F4A47F',lo:'#CC6560',tag:'#E0705A',spin:1},
+  pear:  {name:'pear',  hi:'#EEF1AC',mid:'#BCC85C',lo:'#7D8D31',tag:'#2E8C82',spin:.7},
+  orange:{name:'orange',hi:'#FCD592',mid:'#F29A3E',lo:'#C2641E',tag:'#E2A62C',spin:1},
+  grape: {name:'grapes',adj:'grape',hi:'#C8ABE0',mid:'#8D5BA6',lo:'#512C66',tag:'#8D5BA6',spin:.6},
+  cherry:{name:'cherry',hi:'#F6A09A',mid:'#D2414B',lo:'#861C2B',tag:'#E0705A',spin:.55},
+  mango: {name:'mango', hi:'#FEE893',mid:'#F4B843',lo:'#D57537',tag:'#E2A62C',spin:.8},
+};
+const fName=t=>FRUIT[t].name, fAdj=t=>FRUIT[t].adj||FRUIT[t].name;
+// win blossom per load: apple / peach / orange / cherry (sakura) / mango blossom; share = part that are petals
+const BLOOM=[{col:'#F6E7EC',share:.34},{col:'#F7CCD4',share:.4},{col:'#FBF5E4',share:.4},{col:'#F8C6D3',share:.67},{col:'#F4E2A0',share:.34}];
+const THEME='#5E8C31', THEME_D='#45691F', THEME_L='#8DBB5A', NEAR='#F08A24', INK='#20232E', WARN='#E5484D';
+const W=390, H=702, CX=195, CHUTE_END=452, RIM=470, FLOOR_Y=516;
+const key=(r,k)=>r+','+k, parse=id=>id.split(',').map(Number);
+
+/* ============================================================
+   SOLVER (brute force over every spout + rocker start)
+   ============================================================ */
+function settable(L){ return Object.keys(L.nodes).filter(id=>L.nodes[id]==='L'||L.nodes[id]==='R')
+  .sort((a,b)=>{ const [ra,ka]=parse(a),[rb,kb]=parse(b); return ra-rb||ka-kb; }); }
+function releases(L){ const out=[], m=Math.max(...L.crates.map(c=>c.fruits.length));
+  for(let i=0;i<m;i++) L.crates.forEach((c,ci)=>{ if(i<c.fruits.length) out.push({ci,slot:i,fruit:c.fruits[i]}); }); return out; }
+function simulate(L,set){ const st=Object.assign({},set);
+  return releases(L).map(f=>{ let r=0,k=L.crates[f.ci].k;
+    while(r<L.rows){ const id=key(r,k),t=L.nodes[id]; const d=t==='<'?0:t==='>'?1:st[id]; if(t==='R') st[id]^=1; k+=d?1:-1; r++; }
+    const b=L.baskets.find(b=>b.k===k); return {fruit:f.fruit,k,ok:!!b&&b.fruit===f.fruit}; }); }
+function solve(L){ const ids=settable(L), sols=[];
+  for(let m=0;m<(1<<ids.length);m++){ const st={}; ids.forEach((id,j)=>st[id]=(m>>j)&1); if(simulate(L,st).every(x=>x.ok)) sols.push(st); }
+  return sols; }
+const SOLS=LEVELS.map(solve);
+SOLS.forEach((s,i)=>{ if(s.length!==1) console.warn('Level '+(i+1)+' has '+s.length+' solutions'); });
+
+/* ============================================================
+   SOUND  (wood kit copied from the v1 samples; fruit sounds added next to it)
+   ============================================================ */
+const SFX = (()=>{
+  let ac, out, noise;
+  function ctx(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+      out=ac.createGain(); out.gain.value=.7; out.connect(ac.destination);
+      const n=Math.floor(ac.sampleRate*.04); noise=ac.createBuffer(1,n,ac.sampleRate); const d=noise.getChannelData(0);
+      for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4); }
+    if(ac.state==='suspended') ac.resume();
+    return ac;
+  }
+  function knock(t,f,vol,dec){
+    const c=ac, bp=c.createBiquadFilter(), ng=c.createGain(), src=c.createBufferSource();
+    bp.type='bandpass'; bp.frequency.value=f*2.4; bp.Q.value=3; ng.gain.value=vol*.8;
+    src.buffer=noise; src.connect(bp).connect(ng).connect(out); src.start(t);
+    [[1,1],[2.76,.28]].forEach(([m,a])=>{ const o=c.createOscillator(), g=c.createGain();
+      o.frequency.setValueAtTime(f*m*1.04,t); o.frequency.exponentialRampToValueAtTime(f*m,t+.015);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*a,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+dec*(m>1?.5:1));
+      o.connect(g).connect(out); o.start(t); o.stop(t+dec+.03); });
+  }
+  function bar(t,f,vol,dec=.4){
+    [[1,1],[3.93,.14]].forEach(([m,a])=>{ const o=ac.createOscillator(), g=ac.createGain();
+      o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*a,t+.004);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dec*(m>1?.3:1)); o.connect(g).connect(out); o.start(t); o.stop(t+dec+.05); });
+  }
+  // fruit sound: a soft low thump of fruit into wicker (lowpassed noise + low body)
+  function thump(t,vol){
+    const c=ac, lp=c.createBiquadFilter(), g=c.createGain(), src=c.createBufferSource();
+    lp.type='lowpass'; lp.frequency.value=700; g.gain.value=vol; src.buffer=noise; src.connect(lp).connect(g).connect(out); src.start(t);
+    const o=c.createOscillator(), og=c.createGain(); o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(110,t+.08);
+    og.gain.setValueAtTime(0,t); og.gain.linearRampToValueAtTime(vol*.7,t+.004); og.gain.exponentialRampToValueAtTime(.0001,t+.11); o.connect(og).connect(out); o.start(t); o.stop(t+.13);
+  }
+  const play=fn=>{ if(!ctx()) return; fn(ac.currentTime+.01); };
+  const semi=(f,n)=>f*Math.pow(2,n/12), STEP=[0,2,4,7,9,12,14,16,19];
+  return {
+    raw:fn=>play(t=>fn(t,knock,bar,semi,STEP)),
+    tap:()=>play(t=>knock(t,1500,.18,.035)),
+    pick:()=>play(t=>knock(t,1180,.3,.045)),
+    place:()=>play(t=>knock(t,880,.42,.06)),
+    release:()=>play(t=>{ knock(t,760,.3,.05); knock(t+.06,600,.24,.05); }),
+    hint:()=>play(t=>{ bar(t,1046,.12,.3); bar(t+.09,1318,.12,.35); }),
+    nope:()=>play(t=>knock(t,300,.4,.1)),
+    wrong:()=>play(t=>{ knock(t,330,.45,.12); knock(t+.11,250,.4,.14); }),
+    correct:n=>play(t=>{ for(let i=0;i<n;i++) knock(t+i*.07,semi(880,STEP[i]),.38,.06); bar(t+n*.07,semi(523,12),.14,.5); }),
+    win:n=>play(t=>{ for(let i=0;i<n;i++) knock(t+i*.07,semi(784,STEP[i%STEP.length]),.32,.06);
+      const e=t+n*.07+.05; [0,4,7,12].forEach((k,j)=>bar(e+j*.09,semi(523,k),.16,.7)); }),
+    // theme sounds
+    tick:()=>play(t=>knock(t,1700,.09,.025)),              // detent / fruit passing a spout
+    tip:()=>play(t=>{ knock(t,1040,.26,.05); knock(t+.05,820,.3,.06); }), // rocker tipping over
+    drop:()=>play(t=>knock(t,980,.2,.04)),                  // fruit leaving the crate
+    basket:(i)=>play(t=>{ thump(t,.38); bar(t+.03,semi(523,STEP[Math.min(i+2,8)]),.13,.42); }),
+    floor:()=>play(t=>{ thump(t,.42); thump(t+.13,.22); }),
+  };
+})();
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('cv'), cx=cv.getContext('2d');
+const DPR=Math.min(2,window.devicePixelRatio||1);
+cv.width=W*DPR; cv.height=H*DPR;
+const $=id=>document.getElementById(id);
+let S=null, T=0;            // S = round state, T = seconds since page start
+let PREV=null;              // snapshot of the finished round, drawn while the camera pans
+let pan=null;               // {t0}
+let timers=[];
+const after=(sec,fn)=>timers.push({at:T+sec,fn});
+
+function geo(L){
+  let m=0; Object.keys(L.nodes).forEach(id=>{ const k=parse(id)[1], t=L.nodes[id]; m=Math.max(m,Math.abs(k), t!=='>'?Math.abs(k-1):0, t!=='<'?Math.abs(k+1):0); });
+  L.baskets.forEach(b=>m=Math.max(m,Math.abs(b.k))); L.crates.forEach(c=>m=Math.max(m,Math.abs(c.k)));
+  const h=Math.min(48,Math.floor(145/m)), v=Math.min(100,(CHUTE_END-172)/L.rows), y0=CHUTE_END-L.rows*v;
+  return {h,v,y0,A:Math.atan2(h,v),bw:Math.min(64,h*1.64),spout:Math.min(44,Math.hypot(h,v)*.44)};
+}
+function makeRound(i){
+  const L=LEVELS[i], G=geo(L), ids=settable(L);
+  const set=Object.assign({},L.start), ang={}, angV={}, vis={};
+  ids.forEach(id=>{ ang[id]=0; angV[id]=0; vis[id]=set[id]; });
+  const rel=releases(L);
+  const fruits=rel.map((r,n)=>({type:r.fruit, ci:r.ci, slot:r.slot, n, state:'crate', x:0,y:0, rot:(n*1.7)%6.28, v:0,
+                              path:null, pi:0, next:null, drop:null, ret:null, enterY:0}));
+  const baskets=L.baskets.map(b=>({k:b.k, fruit:b.fruit, need:rel.filter(r=>r.fruit===b.fruit).length, got:0, inside:[],
+                                  hop:0, hopV:0, shake:0, red:0}));
+  return {i, L, G, ids, set, ang, angV, vis, rt:null, fruits, baskets, mode:'intro', t0:T, fail:'', failK:null,
+          hint:null, drag:null, runIdx:0, floorFruit:[], winT:0, lineMsg:null};
+}
+
+/* geometry helpers (ox = camera offset for panning) */
+const nodeXY=(S,r,k)=>[CX+k*S.G.h, S.G.y0+r*S.G.v];
+const CRATE_Y=112;
+const crateXY=(S,ci)=>[CX+S.L.crates[ci].k*S.G.h, CRATE_Y];
+function slotXY(S,f){ const [x,y]=crateXY(S,f.ci), n=S.L.crates[f.ci].fruits.length; const off=n===1?0:(f.slot===0?-12:12); return [x+off,y-19]; }
+const basketOf=(S,k)=>S.baskets.find(b=>b.k===k);
+function knobXY(S,id){ const [r,k]=parse(id), [x,y]=nodeXY(S,r,k), a=S.ang[id]; return [x+Math.sin(a)*S.G.spout, y+Math.cos(a)*S.G.spout]; }
+function inBasketXY(S,b,idx){ const p=[[-10,-7],[10,-7],[0,-13],[-6,-18],[7,-19]][idx%5]; return [CX+b.k*S.G.h+p[0], RIM+p[1]]; }
+
+/* ============================================================
+   ROUND FLOW
+   ============================================================ */
+function load(i, withPan){
+  const prev=S;
+  timers=[];
+  S=makeRound(i);
+  if(withPan && prev){ PREV=prev; pan={t0:T}; S.t0=T+(reduce?.5:.85); S.full=false; } else { PREV=null; pan=null; S.full=true; }
+  $('lvl').textContent='Load '+(i+1)+'/'+LEVELS.length;
+  $('bNext').hidden=true; $('bHint').hidden=false; $('bReset').hidden=false; $('run').hidden=false; $('run').disabled=false;
+  setLine(S.L.goal);
+  after((withPan?(reduce?.5:.85):0)+1.15, ()=>{ if(S.mode==='intro') S.mode='set'; });
+  if(i===0 && !withPan && !guideSeen()) after(1.2, ()=>startGuide());
+}
+function setLine(t, soft){ const el=$('line'); el.innerHTML=''; if(soft){ const s=document.createElement('span'); s.className='s'; s.textContent=soft+' '; el.appendChild(s); } el.appendChild(document.createTextNode(t)); }
+
+function flip(id, d, quiet){            // player sets a spout
+  if(S.set[id]===d) return;
+  S.set[id]=d; S.vis[id]=d;
+  if(S.hint && S.hint.id===id) S.hint=null;
+  if(!quiet) SFX.place();
+  guideCheck();
+}
+
+function canEdit(){ return S.mode==='set' || S.mode==='intro'; }
+
+function startRun(){
+  if(S.mode!=='set'){ if(S.mode==='run'||S.mode==='return') { SFX.nope(); setLine('Wait for the fruit to land'); } return; }
+  SFX.tap();
+  S.mode='run'; $('run').disabled=true; S.rt=Object.assign({},S.set); S.fail=''; S.failK=null; S.hint=null; S.runIdx=0;
+  S.baskets.forEach(b=>{ b.red=0; });
+  setLine('Rolling…', '0 of '+S.fruits.length+' in.');
+  updateRunLine();
+  guideCheck();
+  after(.15, releaseNext);
+}
+function updateRunLine(){ const got=S.baskets.reduce((a,b)=>a+b.got,0); setLine(got+' of '+S.fruits.length+' fruit in their baskets'); }
+function releaseNext(){
+  if(S.mode!=='run') return;
+  const f=S.fruits[S.runIdx]; if(!f) return;
+  const [sx,sy]=slotXY(S,f), [cx0,cy0]=crateXY(S,f.ci), [nx,ny]=nodeXY(S,0,S.L.crates[f.ci].k);
+  f.state='roll'; f.x=sx; f.y=sy; f.v=reduce?520:90; f.pi=0; f.path=[[sx,sy],[cx0,cy0+8],[nx,ny]]; f.next={r:0,k:S.L.crates[f.ci].k}; f.inCrate=true;
+  SFX.drop();
+}
+function reachNode(f){
+  const {r,k}=f.next, id=key(r,k), t=S.L.nodes[id];
+  const d=t==='<'?0:t==='>'?1:S.rt[id];
+  f.inCrate=false;
+  if(t==='L'||t==='R'){
+    S.angV[id]+=(d?1:-1)*(reduce?0:3.2);        // the fruit knocks the spout as it rolls over
+    SFX.tick();
+    if(t==='R'){ S.rt[id]^=1; const nd=S.rt[id]; after(reduce?.05:.16, ()=>{ S.vis[id]=nd; SFX.tip(); }); }
+  }
+  const nk=k+(d?1:-1), [x0,y0]=nodeXY(S,r,k);
+  if(r+1<S.L.rows){ const [x1,y1]=nodeXY(S,r+1,nk); f.path=[[x0,y0],[x1,y1]]; f.next={r:r+1,k:nk}; }
+  else { f.path=[[x0,y0],[CX+nk*S.G.h, CHUTE_END]]; f.next={end:nk}; }
+  f.pi=0;
+}
+function startDrop(f){
+  const k=f.next.end, b=basketOf(S,k);
+  let tx, ty;
+  if(b){ [tx,ty]=inBasketXY(S,b,b.inside.length); b.inside.push(f); }
+  else { tx=f.x+(f.x<CX?-14:14); ty=FLOOR_Y-9; }
+  f.state='drop'; f.drop={x0:f.x,y0:f.y,x1:tx,y1:ty,t:0,dur:reduce?.12:(b?.26:.34),b,k};
+}
+function landed(f){
+  const {b,k}=f.drop;
+  if(b){
+    f.state='basket';
+    if(b.fruit===f.type){
+      b.got++; b.hopV=reduce?0:-150; SFX.basket(b.got);
+      updateRunLine();
+      S.runIdx++;
+      if(S.runIdx>=S.fruits.length) after(.35, win);
+      else after(.12, releaseNext);
+    } else {
+      b.shake=reduce?0:1; b.red=1; SFX.wrong();
+      let m='the '+fName(f.type)+' fell into the '+fAdj(b.fruit)+' basket';
+      if(m.length>36) m=m.replace(' into ',' in ');            // keeps "Last run: ..." within 46 chars
+      fail(m, k);
+    }
+  } else {
+    f.state='floor'; f.bounce={t:0,vx:(f.x<CX?-30:30)}; SFX.floor();
+    fail('the '+fName(f.type)+' rolled onto the floor', k);
+  }
+}
+function fail(msg,k){
+  S.mode='fail'; S.fail=msg; S.failK=k;
+  setLine(msg, 'Last run:');
+  after(1.15, ()=>{
+    // everything goes back to its crate; the player's layout stays; the reason stays on the line
+    S.mode='return';
+    S.fruits.forEach(f=>{ if(f.state!=='crate'){ const [tx,ty]=slotXY(S,f); f.ret={x0:f.x,y0:f.y,x1:tx,y1:ty,t:0,dur:reduce?.2:.6}; f.state='ret'; } });
+    S.baskets.forEach(b=>{ b.got=0; b.inside=[]; });
+    S.ids.forEach(id=>S.vis[id]=S.set[id]);
+    SFX.release();
+    after(reduce?.25:.65, ()=>{ S.fruits.forEach(f=>{ f.state='crate'; f.ret=null; }); S.mode='set'; $('run').disabled=false; });
+  });
+}
+let particles=[];
+function win(){
+  S.mode='won'; S.winT=T;
+  const n=S.baskets.length;
+  SFX.win(n+3);
+  S.baskets.forEach((b,j)=>after(j*.16, ()=>{
+    if(!reduce){ b.hopV=-230;
+      const bx=CX+b.k*S.G.h;
+      const bl=BLOOM[S.i%BLOOM.length];
+      for(let q=0;q<14;q++){ const leaf=((q*.618)%1)>=bl.share;
+        particles.push({x:bx+(Math.random()-.5)*30, y:RIM-6, vx:(Math.random()-.5)*90, vy:-120-Math.random()*130, rot:Math.random()*6, vr:(Math.random()-.5)*7,
+          life:1.6+Math.random()*.5, age:0, leaf, col: leaf? ['#9DB56E','#B5C98A','#86A35A'][q%3] : bl.col, s:leaf?5+Math.random()*2:3+Math.random()*1.5}); } }
+  }));
+  const last=S.i===LEVELS.length-1;
+  after(reduce?.3:1.5, ()=>{
+    const nF=S.fruits.length; setLine(last? 'Every load sorted. The shed is done' : (nF===2?'Both':'All '+nF)+' fruit sorted. The baskets are full');
+    $('run').hidden=true; $('bHint').hidden=true; $('bReset').hidden=true;
+    $('bNext').textContent=last?'Play again':'Next round'; $('bNext').hidden=false;
+  });
+}
+function next(){ SFX.tap(); const last=S.i===LEVELS.length-1; particles=[]; load(last?0:S.i+1, true); }
+function reset(){
+  SFX.tap(); endGuide();
+  timers=[]; particles=[]; pan=null; PREV=null;
+  const i=S.i; S=makeRound(i); S.mode='set'; S.t0=T-5; S.full=true; setLine(S.L.goal);
+  $('bNext').hidden=true; $('bHint').hidden=false; $('bReset').hidden=false; $('run').hidden=false; $('run').disabled=false;
+}
+function hint(){
+  SFX.hint(); endGuide();
+  if(S.mode==='won') return;
+  if(S.mode!=='set'){ setLine('Wait for the fruit to land'); return; }
+  const sols=SOLS[S.i]; let best=null, bd=1e9;
+  sols.forEach(st=>{ const d=S.ids.filter(id=>st[id]!==S.set[id]).length; if(d<bd){ bd=d; best=st; } });
+  if(!best){ setLine('No layout works here'); return; }
+  const id=S.ids.find(id=>best[id]!==S.set[id]);
+  if(!id){ S.hint=null; setLine('All set. Press Run'); return; }
+  const rocker=S.L.nodes[id]==='R';
+  S.hint={id, d:best[id], t0:T};
+  setLine((rocker?'Tip the ringed rocker ':'Swing the ringed spout ')+(best[id]?'right':'left'));
+}
+
+/* ============================================================
+   INPUT: drag a spout handle (follows the finger, detent tick at
+   the middle, flick inertia, spring snap); tap flips it.
+   ============================================================ */
+function toLocal(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width, (e.clientY-r.top)*H/r.height]; }
+function pickSpout(x,y){
+  let best=null, bd=1e9;
+  S.ids.forEach(id=>{ const [r,k]=parse(id), [nx,ny]=nodeXY(S,r,k), [kx,ky]=knobXY(S,id);
+    const d=Math.min(Math.hypot(x-kx,y-ky), Math.hypot(x-nx,y-ny)+6, Math.hypot(x-(nx+kx)/2,y-(ny+ky)/2)+2);
+    if(d<27 && d<bd){ bd=d; best=id; } });
+  return best;
+}
+cv.addEventListener('pointerdown', e=>{
+  if(pan) return;
+  const [x,y]=toLocal(e), id=pickSpout(x,y);
+  if(!id) return;
+  if(!canEdit()){ SFX.nope(); setLine('Spouts are locked while fruit roll'); return; }
+  e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  const [r,k]=parse(id), [nx,ny]=nodeXY(S,r,k);
+  S.drag={id, pid:e.pointerId, x0:x, y0:y, t0:performance.now(), moved:false, nx, ny, lastA:S.ang[id], lastT:performance.now(), vel:0, side:Math.sign(S.ang[id])||1, press:1};
+  SFX.pick();
+});
+cv.addEventListener('pointermove', e=>{
+  const D=S&&S.drag; if(!D||e.pointerId!==D.pid) return;
+  const [x,y]=toLocal(e);
+  if(!D.moved && Math.hypot(x-D.x0,y-D.y0)>5) D.moved=true;
+  if(!D.moved) return;
+  const lim=S.G.A*1.18;
+  const a=Math.max(-lim,Math.min(lim, Math.atan2(x-D.nx, Math.max(14,y-D.ny))));
+  const now=performance.now(), dt=Math.max(1,now-D.lastT);
+  D.vel=D.vel*.5+((a-D.lastA)/dt*1000)*.5; D.lastA=a; D.lastT=now;
+  if(Math.sign(a)!==D.side && Math.abs(a)>.02){ D.side=Math.sign(a); SFX.tick(); }
+  S.ang[D.id]=a; S.angV[D.id]=0;
+});
+function endDrag(e){
+  const D=S&&S.drag; if(!D||e.pointerId!==D.pid) return;
+  S.drag=null;
+  const quick=performance.now()-D.t0<350;
+  let d;
+  if(!D.moved){ d=S.set[D.id]^1; }                         // tap flips
+  else { const proj=S.ang[D.id]+D.vel*.12; d=proj>=0?1:0; S.angV[D.id]=D.vel*.6; }   // flick carries it over
+  if(d!==S.set[D.id]) flip(D.id,d); else SFX.place();
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+
+$('run').onclick=startRun;
+$('bHint').onclick=hint;
+$('bReset').onclick=reset;
+$('bNext').onclick=next;
+$('bRules').onclick=()=>{ SFX.tap(); $('rules').classList.add('on'); $('rules').setAttribute('aria-hidden','false'); };
+$('bGot').onclick=()=>{ SFX.tap(); $('rules').classList.remove('on'); $('rules').setAttribute('aria-hidden','true'); };
+$('bShow').onclick=()=>{ $('rules').classList.remove('on'); $('rules').setAttribute('aria-hidden','true'); SFX.tap();
+  if(S.i!==0){ load(0,true); after(reduce?1.6:2, ()=>startGuide(true)); } else { timers=[]; particles=[]; const i=S.i; S=makeRound(i); S.mode='set'; S.t0=T-5; S.full=true; setLine(S.L.goal); $('run').hidden=false; $('run').disabled=false; $('bNext').hidden=true; $('bHint').hidden=false; $('bReset').hidden=false; startGuide(true); } };
+
+/* ============================================================
+   GUIDE (first open of Load 1; Rules > Show me how replays it)
+   ============================================================ */
+const GUIDE={
+  goal:'Send every fruit into the basket with its tag',
+  steps:[
+    {on:'baskets', text:'Every fruit goes to the basket with its tag', kind:'next'},
+    {on:'0,-1', to:0, text:'Drag the left spout toward the lemon basket', kind:'do'},
+    {on:'0,1', to:1, text:'Now swing the right spout toward the apples', kind:'do'},
+    {on:'run', text:'Press Run and watch the fruit roll', kind:'do'},
+  ]};
+let G=null;     // {step, t0}
+function guideSeen(){ try{ return localStorage.getItem('fruitshed.guide')==='1'; }catch(e){ return false; } }
+function startGuide(force){
+  if(S.i!==0) return;
+  if(!force && guideSeen()) return;
+  try{ localStorage.setItem('fruitshed.guide','1'); }catch(e){}
+  G={step:0,t0:T}; showStep();
+}
+function endGuide(){ if(!G) return; G=null; $('ghole').style.opacity=0; $('gdot').style.opacity=0; $('gnext').hidden=true; }
+function showStep(){
+  const st=GUIDE.steps[G.step]; G.t0=T;
+  setLine(st.text);
+  $('gnext').hidden=st.kind!=='next';
+  placeHole();
+  if(st.kind==='next'){ const h=$('ghole'); $('gnext').style.top=(parseFloat(h.style.top)-46)+'px'; }
+}
+function placeHole(){
+  if(!G) return; const st=GUIDE.steps[G.step], h=$('ghole'); let x,y,w,hh,rad;
+  if(st.on==='baskets'){ const xs=S.baskets.map(b=>CX+b.k*S.G.h); x=Math.min(...xs)-46; w=Math.max(...xs)-Math.min(...xs)+92; y=RIM-34; hh=92; rad=26; }
+  else if(st.on==='run'){ const r=$('run'); x=r.offsetLeft-10; y=r.offsetTop-10; w=r.offsetWidth+20; hh=r.offsetHeight+20; rad=22; }
+  else { const [r,k]=parse(st.on), [nx,ny]=nodeXY(S,r,k); x=nx-50; y=ny-34; w=100; hh=100; rad=50; }
+  Object.assign(h.style,{left:x+'px',top:y+'px',width:w+'px',height:hh+'px',borderRadius:rad+'px',opacity:1});
+}
+function guideCheck(){
+  if(!G) return; const st=GUIDE.steps[G.step];
+  let ok=false;
+  if(st.kind==='do'){ if(st.on==='run') ok=S.mode==='run'; else ok=S.set[st.on]===st.to; }
+  if(ok) advance();
+}
+function advance(){ G.step++; if(G.step>=GUIDE.steps.length){ endGuide(); return; } showStep(); guideCheck(); }
+$('gnext').onclick=()=>{ SFX.tap(); if(G) advance(); };
+function guideFrame(){
+  if(!G) return; const st=GUIDE.steps[G.step], dot=$('gdot'); let x,y,sc=1;
+  const p=(T-G.t0)%1.8;
+  if(st.kind==='do' && st.on!=='run'){       // the dot walks the drag: from the handle to where it should go
+    const [r,k]=parse(st.on), [nx,ny]=nodeXY(S,r,k), A=S.G.A*(st.to?1:-1), a0=-A;
+    const q=reduce?1:Math.min(1,Math.max(0,(p-.25)/1.0)), e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2, a=a0+(A-a0)*e;
+    x=nx+Math.sin(a)*S.G.spout; y=ny+Math.cos(a)*S.G.spout; dot.style.opacity=p>1.5?Math.max(0,(1.8-p)/.3):1;
+  } else {
+    if(st.on==='run'){ const r=$('run'); x=r.offsetLeft+r.offsetWidth/2; y=r.offsetTop+r.offsetHeight/2; }
+    else { const xs=S.baskets.map(b=>CX+b.k*S.G.h); x=(Math.min(...xs)+Math.max(...xs))/2; y=RIM+14; }
+    sc=reduce?1:1+.22*Math.sin(T*5); dot.style.opacity=1;
+  }
+  dot.style.left=x+'px'; dot.style.top=y+'px'; dot.style.transform='scale('+sc+')';
+}
+
+/* ============================================================
+   UPDATE
+   ============================================================ */
+const dust=[...Array(22)].map((_,i)=>({u:Math.random(), w:Math.random(), s:.6+Math.random()*1.2, ph:Math.random()*6.28, sp:.012+Math.random()*.02}));
+function update(dt){
+  T+=dt;
+  for(let i=0;i<timers.length;i++){ if(T>=timers[i].at){ const t=timers[i]; timers.splice(i,1); i--; t.fn(); } }
+  if(pan && T-pan.t0>(reduce?.5:.85)){ pan=null; PREV=null; }
+  const s=S;
+  // spouts: spring toward their side (unless held)
+  s.ids.forEach(id=>{
+    if(s.drag && s.drag.id===id) return;
+    const intro=Math.max(0,Math.min(1,(T-s.t0-(s.full?.55:.25))/.3));
+    const tgt=s.G.A*(s.vis[id]?1:-1)*(intro>0?1:0);
+    if(reduce){ s.ang[id]=intro>0?tgt:0; s.angV[id]=0; return; }
+    const k=380, c=19; s.angV[id]+=((tgt-s.ang[id])*k - s.angV[id]*c)*dt; s.ang[id]+=s.angV[id]*dt;
+  });
+  // baskets hop / shake
+  s.baskets.forEach(b=>{ b.hopV+=(-b.hop*320 - b.hopV*14)*dt + 0; b.hop+=b.hopV*dt; if(b.hop>0&&b.hopV>0){ b.hop=0; b.hopV*=-.3; }
+    b.shake=Math.max(0,b.shake-dt*1.6); if(s.mode!=='fail' && s.mode!=='return' && b.red>0 && s.mode!=='set') b.red=Math.max(0,b.red-dt*2); });
+  // fruit
+  s.fruits.forEach(f=>{
+    if(f.state==='roll'){
+      const g=reduce?0:1100, vmax=reduce?520:520, sp=FRUIT[f.type].spin;
+      f.v=Math.min(vmax,f.v+g*dt); let d=f.v*dt;
+      while(d>0 && f.state==='roll'){
+        const [ax,ay]=[f.x,f.y], [bx,by]=f.path[f.pi+1], L=Math.hypot(bx-ax,by-ay);
+        if(L<=d){ f.x=bx; f.y=by; d-=L; f.rot+=L/11*(bx>=ax?1:-1)*sp; f.pi++;
+          if(f.pi>=f.path.length-1){ if(f.next.end!==undefined) startDrop(f); else reachNode(f); } }
+        else { f.x+=(bx-ax)/L*d; f.y+=(by-ay)/L*d; f.rot+=d/11*(bx>=ax?1:-1)*sp; d=0; }
+      }
+    } else if(f.state==='drop'){
+      const D=f.drop; D.t+=dt; const q=Math.min(1,D.t/D.dur);
+      f.x=D.x0+(D.x1-D.x0)*q; f.y=D.y0+(D.y1-D.y0)*q*q - (D.b?10:4)*Math.sin(q*Math.PI)*(reduce?0:1); f.rot+=dt*4*(D.x1>D.x0?1:-1)*FRUIT[f.type].spin;
+      if(q>=1){ f.x=D.x1; f.y=D.y1; landed(f); }
+    } else if(f.state==='floor'){
+      const B=f.bounce; B.t+=dt; if(!reduce){ f.x+=B.vx*dt*Math.max(0,1-B.t); f.rot+=B.vx*dt/11*Math.max(0,1-B.t);
+        f.y=FLOOR_Y-9-Math.abs(Math.sin(B.t*9))*14*Math.exp(-B.t*5); }
+    } else if(f.state==='ret'){
+      const R=f.ret; R.t+=dt; const q=Math.min(1,R.t/R.dur), e=1-Math.pow(1-q,3);
+      f.x=R.x0+(R.x1-R.x0)*e; f.y=R.y0+(R.y1-R.y0)*e-(reduce?0:70*Math.sin(q*Math.PI)); f.rot+=dt*5;
+    }
+  });
+  // particles
+  particles.forEach(p=>{ p.age+=dt; p.vy+=180*dt; p.vx*=1-1.2*dt; p.vy*=1-1.1*dt; p.x+=p.vx*dt+Math.sin(p.age*4+p.rot)*12*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt; });
+  particles=particles.filter(p=>p.age<p.life);
+  // dust
+  if(!reduce) dust.forEach(m=>{ m.u+=m.sp*dt; if(m.u>1) m.u-=1; m.ph+=dt*.6; });
+  guideFrame();
+}
+
+/* ============================================================
+   DRAW
+   ============================================================ */
+const bgCanvas=document.createElement('canvas');
+function buildBG(){
+  bgCanvas.width=W*DPR; bgCanvas.height=H*DPR; const c=bgCanvas.getContext('2d'); c.scale(DPR,DPR);
+  // wall: vertical planks, warm and pale
+  const wg=c.createLinearGradient(0,0,0,496); wg.addColorStop(0,'#EFE3CF'); wg.addColorStop(1,'#E6D5BC'); c.fillStyle=wg; c.fillRect(0,0,W,500);
+  for(let i=0;i<10;i++){ const x=i*39; c.fillStyle=i%2?'rgba(255,255,255,.10)':'rgba(170,135,90,.045)'; c.fillRect(x,0,39,500);
+    c.fillStyle='rgba(160,120,80,.10)'; c.fillRect(x+38,0,1.4,500);                         // seam shade
+    c.fillStyle='rgba(255,255,255,.22)'; c.fillRect(x+.5,0,1,500);
+    // a couple of nail heads and knots
+    c.fillStyle='rgba(150,110,70,.16)'; c.beginPath(); c.arc(x+19,70+(i*53)%40,1.4,0,7); c.arc(x+19,450-(i*37)%30,1.4,0,7); c.fill();
+    if(i%3===1){ c.fillStyle='rgba(160,120,80,.08)'; c.beginPath(); c.ellipse(x+14,250+i*23,4,7,0,0,7); c.fill(); } }
+  // high window, top left, with a soft orchard outside
+  const wx=-12, wy=200, ww=62, wh=88;     // window cut by the left edge, below the crate shelf
+  c.fillStyle='rgba(150,112,72,.16)'; rr(c,wx-5,wy-5,ww+10,wh+12,8); c.fill();
+  const sky=c.createLinearGradient(0,wy,0,wy+wh); sky.addColorStop(0,'#F3F1E6'); sky.addColorStop(1,'#E6ECDD'); c.fillStyle=sky; rr(c,wx,wy,ww,wh,5); c.fill();
+  c.save(); rr(c,wx,wy,ww,wh,5); c.clip();
+  [[wx+12,wy+64,22],[wx+40,wy+70,26],[wx+64,wy+60,20]].forEach(([x,y,r])=>{ c.fillStyle='rgba(158,182,128,.45)'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); });
+  [[wx+20,wy+55],[wx+46,wy+60]].forEach(([x,y])=>{ c.fillStyle='rgba(232,150,120,.5)'; c.beginPath(); c.arc(x,y,2.2,0,7); c.fill(); });
+  c.restore();
+  c.fillStyle='rgba(205,180,145,.95)'; c.fillRect(wx+ww/2-2,wy,4,wh); c.fillRect(wx,wy+wh/2-2,ww,4);
+  c.fillStyle='rgba(190,160,120,.9)'; rr(c,wx-8,wy+wh+2,ww+16,7,3); c.fill();              // sill
+  void 0;
+  // baseboard + floor
+  c.fillStyle='#D7C09C'; c.fillRect(0,492,W,10);
+  const fg=c.createLinearGradient(0,500,0,H); fg.addColorStop(0,'#DEC8A6'); fg.addColorStop(1,'#D2B993'); c.fillStyle=fg; c.fillRect(0,502,W,H-502);
+  for(let y=502,j=0;y<H;j++){ const hgt=16+j*5; c.fillStyle='rgba(150,110,70,.10)'; c.fillRect(0,y+hgt-1.2,W,1.2); c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(0,y,W,1); y+=hgt; }
+  c.fillStyle='rgba(120,85,50,.10)'; c.fillRect(0,502,W,4);
+}
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+
+function drawVine(c){
+  const sw=reduce?0:Math.sin(T*2*Math.PI/4.6)*.06;
+  c.save(); c.translate(372,52); c.rotate(sw);
+  c.strokeStyle='rgba(120,140,90,.55)'; c.lineWidth=2; c.lineCap='round';
+  c.beginPath(); c.moveTo(0,0); c.bezierCurveTo(-8,40,-26,70,-20,118); c.stroke();
+  const leaves=[[-3,18,-.9],[-9,38,.8],[-16,56,-1],[-21,76,.7],[-22,96,-.8],[-20,114,.4]];
+  leaves.forEach(([x,y,a],i)=>{ c.save(); c.translate(x,y); c.rotate(a+(reduce?0:Math.sin(T*1.4+i)*.12));
+    const g=c.createLinearGradient(-8,-4,8,4); g.addColorStop(0,'rgba(178,198,140,.85)'); g.addColorStop(1,'rgba(140,165,105,.85)');
+    c.fillStyle=g; c.beginPath(); c.ellipse(9,0,10,5,0,0,7); c.fill(); c.restore(); });
+  c.restore();
+}
+function drawBeam(c, boost){
+  c.save();
+  const g=c.createLinearGradient(30,210,230,490); g.addColorStop(0,'rgba(255,250,235,'+(.30+boost*.25)+')'); g.addColorStop(1,'rgba(255,250,235,0)');
+  c.fillStyle=g; c.beginPath(); c.moveTo(0,214); c.lineTo(50,200); c.lineTo(300,496); c.lineTo(130,496); c.closePath(); c.fill();
+  dust.forEach(m=>{ const y=210+m.u*280, t=(y-205)/291, xl=0+(130-0)*t, xr=50+(300-50)*t, x=xl+(xr-xl)*m.w+Math.sin(m.ph)*6;
+    c.fillStyle='rgba(255,252,240,'+(.55*Math.sin(m.u*Math.PI))+')'; c.beginPath(); c.arc(x,y,m.s,0,7); c.fill(); });
+  c.restore();
+}
+
+/* objects */
+function wood(c,x0,y0,x1,y1,w,tone){
+  c.lineCap='round';
+  c.strokeStyle='rgba(110,78,45,.16)'; c.lineWidth=w+2; c.beginPath(); c.moveTo(x0+2,y0+5); c.lineTo(x1+2,y1+5); c.stroke();   // shadow on the wall
+  c.strokeStyle=tone||'#C99B66'; c.lineWidth=w; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke();
+  c.strokeStyle='rgba(128,88,50,.42)'; c.lineWidth=w*.42; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke();       // groove
+  c.strokeStyle='rgba(255,240,215,.5)'; c.lineWidth=1.6; c.beginPath(); c.moveTo(x0-w*.32,y0-1); c.lineTo(x1-w*.32,y1-1); c.stroke();
+}
+function drawChutes(c,s,a){
+  c.save(); c.globalAlpha=a;
+  const {L}=s;
+  // crate drop shafts
+  L.crates.forEach((cr,ci)=>{ const [x,y]=crateXY(s,ci), [nx,ny]=nodeXY(s,0,cr.k); wood(c,x,y+14,nx,ny,13); });
+  // the shelf the crates stand on, with two iron brackets
+  const xs=L.crates.map(cr=>CX+cr.k*s.G.h), x0=Math.min(...xs)-38, x1=Math.max(...xs)+38, sy=CRATE_Y+19;
+  c.fillStyle='rgba(110,78,45,.14)'; rr(c,x0+2,sy+4,x1-x0,9,3); c.fill();
+  [x0+16,x1-16].forEach(bx=>{ c.fillStyle='rgba(95,85,75,.55)'; c.beginPath(); c.moveTo(bx-2,sy+7); c.lineTo(bx+2,sy+7); c.lineTo(bx+2,sy+26); c.closePath(); c.fill(); });
+  const shg=c.createLinearGradient(0,sy,0,sy+9); shg.addColorStop(0,'#C9A06E'); shg.addColorStop(1,'#A98055'); c.fillStyle=shg; rr(c,x0,sy,x1-x0,9,3); c.fill();
+  c.fillStyle='rgba(255,236,205,.5)'; c.fillRect(x0+3,sy+1,x1-x0-6,1.4);
+  Object.keys(L.nodes).forEach(id=>{ const [r,k]=parse(id), t=L.nodes[id], [x,y]=nodeXY(s,r,k);
+    [0,1].forEach(d=>{ if((t==='<'&&d===1)||(t==='>'&&d===0)) return;
+      const nk=k+(d?1:-1); const [x1,y1]= r+1<L.rows? nodeXY(s,r+1,nk) : [CX+nk*s.G.h, CHUTE_END];
+      wood(c,x,y,x1,y1,13); }); });
+  // brackets (little iron clips holding the chutes to the wall)
+  Object.keys(L.nodes).forEach(id=>{ const [r,k]=parse(id), t=L.nodes[id], [x,y]=nodeXY(s,r,k);
+    if(t==='<'||t==='>'){ // fixed deflector: a wooden wedge block on the wall
+      const dir=t==='>'?1:-1;
+      c.fillStyle='rgba(110,78,45,.15)'; c.beginPath(); c.arc(x+1.5,y+4,9,0,7); c.fill();
+      const g=c.createRadialGradient(x-3,y-3,1,x,y,10); g.addColorStop(0,'#D6B489'); g.addColorStop(1,'#B48C5E');
+      c.fillStyle=g; c.beginPath(); c.moveTo(x-dir*8,y-6); c.quadraticCurveTo(x+dir*2,y-9,x+dir*8,y+3); c.lineTo(x-dir*2,y+8); c.quadraticCurveTo(x-dir*9,y+2,x-dir*8,y-6); c.fill();
+    } });
+  c.restore();
+}
+function drawCrate(c,s,ci,front,a){
+  const [x,y]=crateXY(s,ci), w=56, h=34;
+  c.save(); c.globalAlpha=a;
+  if(!front){
+    c.fillStyle='rgba(110,78,45,.16)'; rr(c,x-w/2+3,y-h/2+6,w,h+2,5); c.fill();          // shadow on wall
+    c.fillStyle='#A98159'; rr(c,x-w/2+3,y-h/2-6,w-6,12,3); c.fill();                     // back inner rim
+  } else {
+    const g=c.createLinearGradient(0,y-h/2,0,y+h/2); g.addColorStop(0,'#D9B587'); g.addColorStop(1,'#BE9464');
+    c.fillStyle=g; rr(c,x-w/2,y-h/2+2,w,h,5); c.fill();
+    c.fillStyle='rgba(120,84,48,.28)'; c.fillRect(x-w/2+3,y-1,w-6,2.5);                  // slat gap
+    c.fillStyle='rgba(255,240,215,.45)'; c.fillRect(x-w/2+4,y-h/2+3,w-8,1.5);
+    c.fillStyle='rgba(120,84,48,.20)'; c.fillRect(x-w/2+2,y-h/2+2,5,h); c.fillRect(x+w/2-7,y-h/2+2,5,h);   // corner posts
+    // drop order tags on the front (only where order matters: levels with a rocker)
+    if(s.ids.some(id=>s.L.nodes[id]==='R')){
+      s.fruits.filter(f=>f.ci===ci).forEach(f=>{ const [fx]=slotXY(s,f);
+        c.fillStyle='rgba(250,244,232,.92)'; rr(c,fx-7,y+4,14,13,3); c.fill();
+        c.fillStyle=f.state==='crate'?INK:'rgba(32,35,46,.35)'; c.font='800 10px Manrope,system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(f.n+1),fx,y+11); });
+    }
+  }
+  c.restore();
+}
+/* one ball of a cherry pair / grape bunch: its own soft light from the top left (lit in screen space) */
+function fruitBall(c,F,bx,by,br,hl){
+  const g=c.createRadialGradient(bx-br*.38,by-br*.42,br*.1,bx,by,br*1.25); g.addColorStop(0,F.hi); g.addColorStop(.55,F.mid); g.addColorStop(1,F.lo);
+  c.fillStyle=g; c.beginPath(); c.arc(bx,by,br,0,7); c.fill();
+  c.fillStyle='rgba(255,255,255,'+hl+')'; c.beginPath(); c.ellipse(bx-br*.36,by-br*.4,br*.3,br*.19,-.6,0,7); c.fill();
+}
+/* small fruit made of balls (cherry pair, grape bunch): stems turn with the fruit, each ball keeps the light top left */
+function drawCluster(c,type,F,r,rot){
+  const cs=Math.cos(rot), sn=Math.sin(rot), P=(px,py)=>[px*cs-py*sn, px*sn+py*cs], lw=Math.max(.8,r*.14);
+  c.lineCap='round'; c.strokeStyle='#7A5634'; c.lineWidth=lw;
+  c.save(); c.rotate(rot);
+  if(type==='cherry'){
+    c.beginPath(); c.moveTo(-r*.46,-r*.12); c.quadraticCurveTo(-r*.42,-r*.85,r*.12,-r*1.16);
+    c.moveTo(r*.5,-r*.02); c.quadraticCurveTo(r*.46,-r*.72,r*.12,-r*1.16); c.stroke();
+    c.fillStyle='#86A35A'; c.beginPath(); c.ellipse(r*.44,-r*1.18,r*.34,r*.14,-.35,0,7); c.fill();
+  } else {
+    c.beginPath(); c.moveTo(0,-r*.7); c.quadraticCurveTo(r*.02,-r*1.0,r*.16,-r*1.16); c.stroke();
+    c.fillStyle='#86A35A'; c.beginPath(); c.ellipse(-r*.34,-r*.98,r*.36,r*.15,.45,0,7); c.fill();
+  }
+  c.restore();
+  const balls= type==='cherry'
+    ? [[-r*.46,r*.38,r*.54],[r*.5,r*.48,r*.54]]
+    : [[-r*.62,-r*.38,r*.37],[0,-r*.42,r*.37],[r*.62,-r*.38,r*.37],[-r*.32,r*.16,r*.37],[r*.32,r*.16,r*.37],[0,r*.7,r*.37]];
+  balls.map(([bx,by,br])=>{ const [qx,qy]=P(bx,by); return [qx,qy,br]; }).sort((p,q)=>p[1]-q[1])
+    .forEach(([qx,qy,br])=>fruitBall(c,F,qx,qy,br,type==='cherry'?.45:.34));
+}
+function drawFruit(c,type,x,y,r,rot,a){
+  const F=FRUIT[type]; c.save(); c.globalAlpha=a===undefined?1:a; c.translate(x,y);
+  if(type==='cherry'||type==='grape'){ drawCluster(c,type,F,r,rot); c.restore(); return; }
+  const g=c.createRadialGradient(-r*.38,-r*.42,r*.1,0,0,r*1.25); g.addColorStop(0,F.hi); g.addColorStop(.55,F.mid); g.addColorStop(1,F.lo);
+  const lw=Math.max(.8,r*.145);
+  if(type==='peach'||type==='pear'||type==='orange'||type==='mango'){
+    c.rotate(rot); c.beginPath();
+    if(type==='peach'){        // round with a soft point on top
+      c.moveTo(0,-r*1.02); c.bezierCurveTo(r*.62,-r*1.02,r*1.06,-r*.5,r*1.02,r*.1); c.bezierCurveTo(r*.98,r*.72,r*.5,r*1.0,0,r*.98);
+      c.bezierCurveTo(-r*.5,r*1.0,-r*.98,r*.72,-r*1.02,r*.1); c.bezierCurveTo(-r*1.06,-r*.5,-r*.62,-r*1.02,0,-r*1.02);
+    } else if(type==='pear'){  // gourd: narrow neck, round bottom
+      c.moveTo(0,-r*1.12); c.bezierCurveTo(r*.36,-r*1.12,r*.46,-r*.78,r*.44,-r*.48); c.bezierCurveTo(r*.42,-r*.2,r*.96,-r*.06,r*.94,r*.44);
+      c.bezierCurveTo(r*.92,r*.96,r*.44,r*1.1,0,r*1.08); c.bezierCurveTo(-r*.44,r*1.1,-r*.92,r*.96,-r*.94,r*.44);
+      c.bezierCurveTo(-r*.96,-r*.06,-r*.42,-r*.2,-r*.44,-r*.48); c.bezierCurveTo(-r*.46,-r*.78,-r*.36,-r*1.12,0,-r*1.12);
+    } else if(type==='orange'){
+      c.arc(0,0,r*1.0,0,7);
+    } else {                   // mango: a long lopsided bean, fuller at the bottom right
+      c.save(); c.scale(1.14,.84); c.moveTo(-r*.3,-r*.96); c.bezierCurveTo(r*.45,-r*1.12,r*1.12,-r*.6,r*1.06,r*.12); c.bezierCurveTo(r*1.0,r*.82,r*.3,r*1.08,-r*.28,r*.94);
+      c.bezierCurveTo(-r*.82,r*.8,-r*1.02,r*.32,-r*.86,-r*.12); c.bezierCurveTo(-r*.78,-r*.42,-r*.66,-r*.84,-r*.3,-r*.96); c.restore();
+    }
+    c.rotate(-rot); c.fillStyle=g; c.fill();
+    c.save(); c.clip();         // blush + light stay inside the skin
+    if(type==='mango'||type==='peach'){ c.rotate(rot);
+      const bx=type==='mango'?r*.55:r*.5, by=type==='mango'?-r*.45:r*.2;
+      const bg=c.createRadialGradient(bx,by,0,bx,by,r*.9); bg.addColorStop(0,type==='mango'?'rgba(222,86,62,.5)':'rgba(214,92,96,.34)'); bg.addColorStop(1,'rgba(214,92,96,0)');
+      c.fillStyle=bg; c.fillRect(-r*1.3,-r*1.3,r*2.6,r*2.6);
+      if(type==='mango'){ const gg=c.createRadialGradient(-r*.55,r*.55,0,-r*.55,r*.55,r*.8); gg.addColorStop(0,'rgba(150,176,72,.42)'); gg.addColorStop(1,'rgba(150,176,72,0)'); c.fillStyle=gg; c.fillRect(-r*1.3,-r*1.3,r*2.6,r*2.6); }
+      c.rotate(-rot); }
+    c.fillStyle='rgba(255,255,255,.42)'; c.beginPath(); c.ellipse(-r*.38,-r*.42,r*.28,r*.18,-.6,0,7); c.fill();   // light from the top left
+    c.restore();
+    c.rotate(rot); c.lineCap='round';
+    if(type==='peach'){ c.strokeStyle='rgba(170,70,70,.32)'; c.lineWidth=lw*.85; c.beginPath(); c.moveTo(r*.04,-r*.96); c.quadraticCurveTo(r*.52,-r*.1,r*.12,r*.9); c.stroke();
+      c.fillStyle='#86A35A'; c.beginPath(); c.ellipse(-r*.34,-r*1.04,r*.36,r*.15,.45,0,7); c.fill(); }
+    if(type==='pear'){ c.fillStyle='rgba(110,104,40,.32)'; [[.34,.36],[-.4,.5],[.12,.76],[-.12,.2],[.5,.7]].forEach(([px,py])=>{ c.beginPath(); c.arc(px*r,py*r,r*.05,0,7); c.fill(); });
+      c.strokeStyle='#7A5634'; c.lineWidth=lw; c.beginPath(); c.moveTo(0,-r*1.06); c.quadraticCurveTo(r*.04,-r*1.3,r*.2,-r*1.42); c.stroke(); }
+    if(type==='orange'){ c.fillStyle='rgba(176,84,20,.26)'; [[.36,.12],[-.3,.38],[.1,.56],[-.52,-.08],[.56,-.34],[-.12,-.26],[.3,.72],[-.6,.5]].forEach(([px,py])=>{ c.beginPath(); c.arc(px*r,py*r,r*.055,0,7); c.fill(); });
+      c.fillStyle='#6F8E43'; for(let j=0;j<5;j++){ const t=j*1.2566; c.beginPath(); c.ellipse(Math.sin(t)*r*.1,-r*.72-Math.cos(t)*r*.1,r*.1,r*.045,t+1.57,0,7); c.fill(); }
+      c.fillStyle='#86A35A'; c.beginPath(); c.ellipse(r*.4,-r*1.0,r*.36,r*.15,-.5,0,7); c.fill(); }
+    if(type==='mango'){ c.strokeStyle='#7A5634'; c.lineWidth=lw; c.beginPath(); c.moveTo(-r*.34,-r*.79); c.lineTo(-r*.46,-r*.98); c.stroke(); }
+    c.rotate(-rot); c.restore(); return;
+  }
+  c.rotate(rot);
+  c.beginPath();
+  if(type==='lemon'){ c.ellipse(0,0,r*1.12,r*.9,0,0,7); c.moveTo(r*1.12,0); c.ellipse(r*1.12,0,r*.22,r*.18,0,0,7); c.ellipse(-r*1.12,0,r*.2,r*.16,0,0,7); }
+  else if(type==='plum'){ c.ellipse(0,0,r*.94,r*1.04,0,0,7); }
+  else { c.moveTo(0,-r*.72); c.bezierCurveTo(r*.55,-r*1.12,r*1.1,-r*.6,r*1.02,r*.05); c.bezierCurveTo(r*.95,r*.75,r*.45,r*1.02,0,r*.92);
+         c.bezierCurveTo(-r*.45,r*1.02,-r*.95,r*.75,-r*1.02,r*.05); c.bezierCurveTo(-r*1.1,-r*.6,-r*.55,-r*1.12,0,-r*.72); }
+  c.rotate(-rot); c.fillStyle=g; c.fill(); c.rotate(rot);
+  if(type==='apple'){ c.strokeStyle='#7A5634'; c.lineWidth=1.6; c.lineCap='round'; c.beginPath(); c.moveTo(0,-r*.7); c.quadraticCurveTo(r*.05,-r*1.05,r*.2,-r*1.2); c.stroke();
+    c.fillStyle='#86A35A'; c.beginPath(); c.ellipse(r*.48,-r*1.02,r*.34,r*.15,-.5,0,7); c.fill(); }
+  if(type==='plum'){ c.strokeStyle='rgba(70,40,90,.28)'; c.lineWidth=1.3; c.beginPath(); c.moveTo(-r*.1,-r*.9); c.quadraticCurveTo(r*.35,0,-r*.05,r*.92); c.stroke(); }
+  c.rotate(-rot);
+  c.fillStyle='rgba(255,255,255,'+(type==='plum'?.32:.42)+')'; c.beginPath(); c.ellipse(-r*.38,-r*.42,r*.28,r*.18,-.6,0,7); c.fill();   // light from the top left
+  c.restore();
+}
+function drawBasket(c,s,b,part,a){
+  const x=CX+b.k*s.G.h+(b.shake?Math.sin(T*42)*4*b.shake:0), y=b.hop, bw=s.G.bw, rx=bw/2;
+  c.save(); c.globalAlpha=a; c.translate(0,y);
+  if(part==='back'){
+    c.fillStyle='rgba(110,78,45,'+(.20-Math.min(.1,-y*.004))+')'; c.beginPath(); c.ellipse(x+2,FLOOR_Y+3-y,rx*.95,6,0,0,7); c.fill();   // floor shadow
+    c.fillStyle='#8C6942'; c.beginPath(); c.ellipse(x,RIM,rx,rx*.2,0,0,7); c.fill();
+  } else {
+    const top=RIM, bot=FLOOR_Y; const g=c.createLinearGradient(0,top,0,bot); g.addColorStop(0,'#D9B077'); g.addColorStop(1,'#B88A52');
+    c.fillStyle=g; c.beginPath(); c.moveTo(x-rx,top); c.lineTo(x+rx,top); c.lineTo(x+rx*.8,bot-5); c.quadraticCurveTo(x,bot+4,x-rx*.8,bot-5); c.closePath(); c.fill();
+    c.save(); c.clip();
+    for(let yy=top+5;yy<bot;yy+=6){ c.fillStyle='rgba(255,236,200,.22)'; c.fillRect(x-rx,yy,bw,2.2); c.fillStyle='rgba(120,84,48,.14)'; c.fillRect(x-rx,yy+2.4,bw,1.2); }
+    for(let xx=x-rx+6;xx<x+rx;xx+=9){ c.fillStyle='rgba(120,84,48,.10)'; c.fillRect(xx,top,1.4,bot-top); }
+    c.restore();
+    // cloth ribbon in the fruit's group colour
+    c.fillStyle=FRUIT[b.fruit].tag; c.beginPath(); c.moveTo(x-rx*.97,top+9); c.lineTo(x+rx*.97,top+9); c.lineTo(x+rx*.94,top+16); c.lineTo(x-rx*.94,top+16); c.fill();
+    c.fillStyle='rgba(255,255,255,.18)'; c.fillRect(x-rx*.95,top+9,bw*.95,2);
+    // front rim
+    const rg=c.createLinearGradient(0,top-3,0,top+5); rg.addColorStop(0,'#E8C895'); rg.addColorStop(1,'#C49A60');
+    c.fillStyle=rg; c.beginPath(); c.ellipse(x,top,rx+1.5,rx*.2+2.5,0,0,Math.PI); c.ellipse(x,top+1,rx-2,rx*.2-1,0,Math.PI,0,true); c.fill();
+    // paper tag: fruit picture + one pip per fruit that belongs here (fills ink when it lands)
+    const tw=Math.max(30,b.need*9+12), tx=x-tw/2, ty=top+19;
+    c.fillStyle='rgba(120,84,48,.18)'; rr(c,tx+1,ty+2,tw,23,5); c.fill();
+    c.fillStyle='#F7F0E3'; rr(c,tx,ty,tw,23,5); c.fill();
+    drawFruit(c,b.fruit,x,ty+8.5,5.2,0);
+    for(let j=0;j<b.need;j++){ const px=x-(b.need-1)*4.5+j*9, py=ty+18.5;
+      c.fillStyle=j<b.got?INK:'rgba(32,35,46,.16)'; c.beginPath(); c.arc(px,py,j<b.got?2.8:2.3,0,7); c.fill(); }
+    // wrong basket: a red ring at the rim (only here, never the whole screen)
+    if(b.red>0){ c.strokeStyle='rgba(229,72,77,'+Math.min(1,b.red)+')'; c.lineWidth=3; c.beginPath(); c.ellipse(x,top,rx+6,rx*.2+7,0,0,7); c.stroke();
+      c.fillStyle='rgba(251,227,225,'+(.55*Math.min(1,b.red))+')'; c.beginPath(); c.ellipse(x,top,rx+4,rx*.2+5,0,0,7); c.ellipse(x,top,rx,rx*.2,0,0,7); c.fill('evenodd'); }
+  }
+  c.restore();
+}
+function drawSpout(c,s,id,a){
+  const [r,k]=parse(id), [x,y]=nodeXY(s,r,k), t=s.L.nodes[id], ang=s.ang[id], L=s.G.spout;
+  const held=s.drag&&s.drag.id===id, lift=held?1:0;
+  const ex=x+Math.sin(ang)*L, ey=y+Math.cos(ang)*L;
+  c.save(); c.globalAlpha=a;
+  if(t==='R'){ // rocker: half-moon cradle behind, iron weight on the opposite arm
+    c.fillStyle='rgba(110,78,45,.16)'; c.beginPath(); c.arc(x+2,y+4,13,0,Math.PI); c.fill();
+    c.fillStyle='#B48C5E'; c.beginPath(); c.arc(x,y+1,12,0,Math.PI); c.fill();
+    const wx=x-Math.sin(ang)*15, wy=y-Math.cos(ang)*15;
+    c.strokeStyle='#6E6A66'; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(x,y); c.lineTo(wx,wy); c.stroke();
+    const ig=c.createRadialGradient(wx-2,wy-2,.5,wx,wy,7); ig.addColorStop(0,'#9A9590'); ig.addColorStop(1,'#4F4B48');
+    c.fillStyle='rgba(60,45,30,.2)'; c.beginPath(); c.arc(wx+1.5,wy+3,6.5,0,7); c.fill();
+    c.fillStyle=ig; c.beginPath(); c.arc(wx,wy,6.5,0,7); c.fill();
+  }
+  // spout: a short, brighter trough on a pivot (closer than the fixed chutes)
+  c.lineCap='round';
+  c.strokeStyle='rgba(90,62,35,'+(.18+lift*.06)+')'; c.lineWidth=15; c.beginPath(); c.moveTo(x+2+lift*2,y+5+lift*4); c.lineTo(ex+2+lift*2,ey+5+lift*4); c.stroke();
+  c.strokeStyle='#E7C694'; c.lineWidth=14; c.beginPath(); c.moveTo(x,y); c.lineTo(ex,ey); c.stroke();
+  c.strokeStyle='rgba(170,122,72,.42)'; c.lineWidth=6; c.beginPath(); c.moveTo(x,y); c.lineTo(ex,ey); c.stroke();
+  c.strokeStyle='rgba(255,246,228,.8)'; c.lineWidth=1.6; c.beginPath(); c.moveTo(x-5*Math.cos(ang),y+5*Math.sin(ang)-1); c.lineTo(ex-5*Math.cos(ang),ey+5*Math.sin(ang)-1); c.stroke();
+  // brass pivot
+  const pg=c.createRadialGradient(x-2.5,y-2.5,.5,x,y,8); pg.addColorStop(0,'#F1D9A0'); pg.addColorStop(1,'#B58E48');
+  c.fillStyle=pg; c.beginPath(); c.arc(x,y,6.5,0,7); c.fill();
+  // green handle (the thing you grab)
+  const kr=9*(held?1.12:1);
+  c.fillStyle='rgba(50,70,25,'+(.22+lift*.08)+')'; c.beginPath(); c.ellipse(ex+2+lift*3,ey+5+lift*5,kr,kr*.8,0,0,7); c.fill();
+  const kg=c.createRadialGradient(ex-3,ey-3.5,1,ex,ey,kr*1.2); kg.addColorStop(0,THEME_L); kg.addColorStop(.6,THEME); kg.addColorStop(1,THEME_D);
+  c.fillStyle=kg; c.beginPath(); c.arc(ex,ey,kr,0,7); c.fill();
+  c.fillStyle='rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(ex-3,ey-3.5,3,1.8,-.6,0,7); c.fill();
+  // hint ring (orange) around the spout to move
+  if(s.hint && s.hint.id===id){ const p=reduce?0:Math.sin((T-s.hint.t0)*6)*.5+.5;
+    c.strokeStyle=NEAR; c.lineWidth=2.5; c.globalAlpha=a*(.75+.25*p); c.beginPath(); c.arc((x+ex)/2,(y+ey)/2,L*.5+14+p*2,0,7); c.stroke();
+    // a little arrow-free nudge: the handle leans toward where it should go
+  }
+  c.restore();
+}
+
+function drawRound(c,s,ox,alpha){
+  c.save(); c.translate(ox,0);
+  const raw=(d,dur)=>Math.max(0,Math.min(1,(T-s.t0-d)/dur));
+  const ip=(d,dur)=>s.full? raw(d,dur) : 1;              // structure pops in only on the very first entry
+  const back=t=>{ const c1=1.6,c3=c1+1; return t<=0?0:t>=1?1:1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2); };
+  const aCh=ip(0,.3)*alpha;
+  drawChutes(c,s,aCh);
+  s.baskets.forEach((b,j)=>{ const p=back(ip(.15+j*.06,.4)); c.save(); const bx=CX+b.k*s.G.h; c.translate(bx,FLOOR_Y); c.scale(p,p); c.translate(-bx,-FLOOR_Y); drawBasket(c,s,b,'back',alpha); c.restore(); });
+  s.L.crates.forEach((cr,ci)=>{ const p=back(ip(.12+ci*.07,.4)); const [x,y]=crateXY(s,ci); c.save(); c.translate(x,y); c.scale(p,p); c.translate(-x,-y); drawCrate(c,s,ci,false,alpha); c.restore(); });
+  // fruit behind the fronts: in crates, inside baskets, or still inside the crate body
+  const behind=f=>f.state==='crate'||f.state==='basket'||(f.state==='roll'&&f.inCrate&&f.pi===0)||(f.state==='drop'&&f.drop.b&&f.y>RIM-8);
+  s.fruits.forEach(f=>{ if(!behind(f)) return; let x=f.x,y=f.y;
+    if(f.state==='crate'){ [x,y]=slotXY(s,f); const q=raw((s.full?.45:.05)+f.n*.07,.35); y-=(1-q)*(1-q)*90; if(q<=0) return; }
+    if(f.state==='basket'){ const b=f.drop&&f.drop.b; if(b) y+=b.hop; }
+    drawFruit(c,f.type,x,y,11,f.rot,alpha); });
+  s.L.crates.forEach((cr,ci)=>{ const p=back(ip(.12+ci*.07,.4)); const [x,y]=crateXY(s,ci); c.save(); c.translate(x,y); c.scale(p,p); c.translate(-x,-y); drawCrate(c,s,ci,true,alpha); c.restore(); });
+  s.baskets.forEach((b,j)=>{ const p=back(ip(.15+j*.06,.4)); c.save(); const bx=CX+b.k*s.G.h; c.translate(bx,FLOOR_Y); c.scale(p,p); c.translate(-bx,-FLOOR_Y); drawBasket(c,s,b,'front',alpha); c.restore(); });
+  s.ids.forEach(id=>drawSpout(c,s,id,ip(.3,.3)*alpha));
+  // rolling / dropping / floor / returning fruit on top
+  s.fruits.forEach(f=>{ if(behind(f)) return;
+    if(f.state==='floor'){ c.fillStyle='rgba(110,78,45,.18)'; c.beginPath(); c.ellipse(f.x+1,FLOOR_Y+1,10,3.5,0,0,7); c.fill(); }
+    drawFruit(c,f.type,f.x,f.y,11,f.rot,alpha); });
+  c.restore();
+}
+function draw(){
+  const c=cx; c.setTransform(DPR,0,0,DPR,0,0);
+  let ox=0, px=0, pa=1;
+  if(pan){ const q=Math.min(1,(T-pan.t0)/(reduce?.5:.85)), e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2; if(reduce){ pa=q; } else { px=-W*e; } }
+  // wall pans with the camera: two copies of the wall section
+  if(px){ c.drawImage(bgCanvas,0,0,bgCanvas.width,bgCanvas.height,px,0,W,H); c.drawImage(bgCanvas,0,0,bgCanvas.width,bgCanvas.height,px+W,0,W,H); }
+  else c.drawImage(bgCanvas,0,0,bgCanvas.width,bgCanvas.height,0,0,W,H);
+  const boost=S.mode==='won'? Math.max(0,1-Math.abs(T-S.winT-.5)/1.2):0;
+  c.save(); c.translate(px,0); drawBeam(c,boost); drawVine(c); c.restore();
+  if(px){ c.save(); c.translate(px+W,0); drawBeam(c,0); drawVine(c); c.restore(); }
+  if(pan && PREV){ drawRound(c,PREV,px,reduce?1-pa:1); drawRound(c,S,px+(reduce?0:W),reduce?pa:1); }
+  else drawRound(c,S,0,1);
+  // particles: leaves and blossom petals from the baskets
+  particles.forEach(p=>{ const a=Math.min(1,(p.life-p.age)/.4); c.save(); c.globalAlpha=a; c.translate(p.x,p.y); c.rotate(p.rot); c.fillStyle=p.col;
+    c.beginPath(); if(p.leaf) c.ellipse(0,0,p.s,p.s*.45,0,0,7); else c.arc(0,0,p.s,0,7); c.fill(); c.restore(); });
+}
+
+/* ============================================================
+   LOOP (one rAF; paused while the page is hidden)
+   ============================================================ */
+let last=0, raf=0;
+function frame(ts){ raf=requestAnimationFrame(frame);
+  // fixed small steps so slow frames still keep real time (cap .25s after a stall)
+  const total=Math.min(.25,(ts-(last||ts))/1000); last=ts; const n=Math.max(1,Math.ceil(total/.017));
+  for(let i=0;i<n;i++) update(total/n);
+  draw(); }
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ cancelAnimationFrame(raf); raf=0; } else if(!raf){ last=0; raf=requestAnimationFrame(frame); } });
+buildBG();
+load(0,false);
+raf=requestAnimationFrame(frame);
+
+// small hook for automated checks (no effect on play)
+window.FS={get S(){return S;}, load:i=>load(i,false), LEVELS, SOLS, solve, simulate, flip:(id,d)=>{ if(canEdit()) flip(id,d); }, run:startRun, hint, next, reset, get guide(){return G;}, knobXY:id=>knobXY(S,id)};
+</script>
+<!-- top bar v2.0 §7.8: Hint / Reset as icons; after a win they give way to Next round in the top-right -->
+<style>
+.tb-ico{display:inline-grid!important;place-items:center;padding:0!important;border-radius:999px!important;color:#20232E!important;line-height:0!important}
+.tb-ico svg{display:block}
+.tb-next{white-space:nowrap;animation:tbIn .25s ease both}
+@keyframes tbIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.tb-gone{display:none!important}
+.tb-away{visibility:hidden!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){.tb-next{animation:none}}
+</style>
+<script>
+(() => {
+  const q = s => s.split(',').map(x => document.querySelector(x.trim())).find(Boolean);
+  const hint = q('#b-hint,#bHint'), reset = q('#b-reset,#bReset'), rules = q('#b-rules,#bRules');
+  if (!hint || !reset || !rules) return;
+  const SVG = {
+    hint: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.7-6.4L3 8"/><path d="M3 3v5h5"/></svg>'
+  };
+  [[hint, 'Hint'], [reset, 'Reset']].forEach(([b, name]) => {
+    b.innerHTML = SVG[name.toLowerCase()]; b.setAttribute('aria-label', name); b.title = name; b.classList.add('tb-ico');
+  });
+  const size = () => { const h = Math.max(40, Math.round(rules.getBoundingClientRect().height) || 40);
+    [hint, reset].forEach(b => { b.style.width = h + 'px'; b.style.height = h + 'px'; b.style.minWidth = h + 'px'; }); };
+  size(); addEventListener('resize', size); if (document.fonts) document.fonts.ready.then(size);
+
+  // where the game shows its own "Next round"
+  const srcs = ['#b-next', '#bNext', '#act'].map(s => document.querySelector(s)).filter(Boolean);
+  // this round's own action buttons, hidden once the round is won (§7.8)
+  const acts = ['#b-stamp', '#run', '#bUndo', '#bBack', '#act'].map(s => document.querySelector(s)).filter(Boolean);
+  const top = document.createElement('button');
+  top.type = 'button'; top.className = rules.className + ' tb-next tb-gone'; top.style.height = '';
+  reset.parentNode.insertBefore(top, reset.nextSibling);
+  const isNext = el => !el.hidden && (el.classList.contains('tb-gone') || getComputedStyle(el).display !== 'none') && /^(Next round|Play again)$/.test(el.textContent.trim());
+  let cur = null;
+  const sync = () => {
+    const src = srcs.find(isNext) || null;
+    if (src === cur && (!src || top.textContent === src.textContent.trim())) return;
+    cur = src;
+    if (src) {
+      const cs = getComputedStyle(src);
+      top.textContent = src.textContent.trim();
+      top.style.background = cs.backgroundColor; top.style.color = cs.color; top.style.fontWeight = '800';
+      srcs.forEach(s => s.classList.add('tb-gone')); acts.forEach(a => a.classList.add('tb-away'));
+      hint.classList.add('tb-gone'); reset.classList.add('tb-gone');
+      top.classList.remove('tb-gone');
+    } else {
+      top.classList.add('tb-gone');
+      srcs.forEach(s => s.classList.remove('tb-gone')); acts.forEach(a => a.classList.remove('tb-away'));
+      hint.classList.remove('tb-gone'); reset.classList.remove('tb-gone');
+    }
+  };
+  top.addEventListener('click', () => { if (cur) cur.click(); setTimeout(sync, 30); });
+  new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'disabled'] });
+  setInterval(sync, 250); sync();
+})();
+</script>
+</body>
+</html>

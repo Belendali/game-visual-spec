@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dew Pond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#20232E;--soft:#5B6072;--near:#F08A24;--done:#2F5FD0;--warn:#E5484D;--theme:#C8507E;--theme-d:#9E3A60}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;align-items:center;justify-content:center;background:#E7ECE9;font-family:Manrope,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overflow:hidden}
+#card{position:relative;width:390px;height:702px;overflow:hidden;border-radius:28px;background:#DCEAE5;box-shadow:0 22px 54px rgba(32,35,46,.14);touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:center}
+#cv,#gd{position:absolute;inset:0;width:390px;height:702px;display:block}
+#gd{pointer-events:none}
+.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bar{position:absolute;left:14px;right:14px;top:10px;height:44px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.ttl b{display:block;font-weight:800;font-size:19px;line-height:1.1;letter-spacing:-.01em}
+.ttl span{display:block;font-weight:700;font-size:12.5px;color:var(--soft);margin-top:2px}
+.ttl b,.ttl span{transition:color .4s}
+#card.night .ttl b{color:#F3F1E8}
+#card.night .ttl span{color:#C6D2D4}
+.btns{display:flex;gap:6px;pointer-events:auto}
+.btn{height:44px;min-width:44px;padding:0 14px;border:0;border-radius:14px;font:700 14px Manrope,system-ui,sans-serif;color:var(--ink);background:#FBFBF7;box-shadow:0 3px 0 #C6D6CF,0 8px 16px rgba(32,35,46,.08);cursor:pointer;transition:transform .15s cubic-bezier(.3,1.7,.5,1),box-shadow .15s,opacity .2s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #C6D6CF,0 4px 10px rgba(32,35,46,.08)}
+.btn.pri{background:var(--theme);color:#fff;box-shadow:0 3px 0 var(--theme-d),0 8px 18px rgba(200,80,126,.24)}
+.btn.pri:active{box-shadow:0 1px 0 var(--theme-d),0 4px 10px rgba(200,80,126,.2)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.hl{box-shadow:0 0 0 3px var(--near),0 3px 0 #C6D6CF,0 8px 16px rgba(32,35,46,.08)}
+.act{position:absolute;left:0;right:0;top:581px;height:44px;display:flex;justify-content:center}
+.act .btn{min-width:132px}
+.say{position:absolute;left:16px;right:16px;top:640px;height:32px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.say span{height:32px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 10px -4px rgba(32,35,46,.16);font:500 13.5px/32px Manrope,system-ui,sans-serif;color:var(--ink);white-space:nowrap;transition:opacity .16s}
+.sheet{position:absolute;inset:0;background:rgba(32,35,46,.28);display:flex;align-items:flex-end;justify-content:center;padding:0 14px 14px}
+.sheet[hidden]{display:none}
+.panel{width:100%;background:#FAFAF6;border-radius:22px;padding:22px 20px 18px;box-shadow:0 18px 40px rgba(32,35,46,.18)}
+.panel b{font-weight:800;font-size:20px}
+.panel .goal{font-weight:500;font-size:15px;margin:8px 0 12px;color:var(--ink)}
+.panel ol{margin:0 0 16px 20px;color:var(--soft);font-weight:500;font-size:14.5px;line-height:1.65}
+.panel .row{display:flex;gap:10px;justify-content:flex-end}
+.gnext{position:absolute;height:32px;padding:0 16px;border:0;border-radius:16px;background:var(--theme);color:#fff;font:700 14px Manrope,system-ui,sans-serif;box-shadow:0 3px 0 var(--theme-d);cursor:pointer;animation:wig 1.6s ease-in-out infinite}
+.gnext[hidden]{display:none}
+@keyframes wig{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="card">
+  <canvas id="cv" aria-label="A lotus leaf with dew drops on a pond"></canvas>
+  <svg class="deco" viewBox="0 0 390 702" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="fr-light" cx="30%" cy="12%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".40"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fr-shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#8AAFA6" stop-opacity="0"/><stop offset="1" stop-color="#8AAFA6" stop-opacity=".22"/></linearGradient>
+      <filter id="fr-dark" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.541  0 0 0 0 0.686  0 0 0 0 0.651  2.6 0 0 0 -1.15"/><feGaussianBlur stdDeviation=".25"/></filter>
+      <filter id="fr-lite" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 2.4 0 0 -1.1"/><feGaussianBlur stdDeviation=".25"/></filter>
+    </defs>
+    <g class="frost">
+      <rect id="dLight" x="-60" y="-60" width="510" height="822" fill="url(#fr-light)"/>
+      <rect x="-60" y="-60" width="510" height="822" fill="url(#fr-shade)"/>
+      <rect id="dDark" x="-60" y="-60" width="510" height="822" filter="url(#fr-dark)" opacity=".28"/>
+      <rect id="dLite" x="-60" y="-60" width="510" height="822" filter="url(#fr-lite)" opacity=".3"/>
+    </g>
+  </svg>
+  <div class="bar">
+    <div class="ttl"><b>Dew Pond</b><span id="lvl">Bud 1/5</span></div>
+    <div class="btns">
+      <button class="btn" id="bRules">Rules</button>
+      <button class="btn" id="bHint">Hint</button>
+      <button class="btn" id="bReset">Reset</button>
+    </div>
+  </div>
+  <div class="act">
+    <button class="btn" id="bUndo">Take back</button>
+    <button class="btn pri" id="bNext" hidden>Next round</button>
+  </div>
+  <canvas id="gd"></canvas>
+  <div class="say" aria-live="polite"><span id="say">Join the dew into one drop</span></div>
+  <button class="gnext" id="gNext" hidden>Next</button>
+  <div class="sheet" id="rules" hidden>
+    <div class="panel" role="dialog" aria-label="Rules">
+      <b>Dew Pond</b>
+      <p class="goal">Join all the dew into one drop the bud wants.</p>
+      <ol>
+        <li>Drag one drop onto another.</li>
+        <li>Slide onto + − × or ÷ and let go.</li>
+        <li>Drops stay whole and never go below one.</li>
+        <li>Take back splits your last join.</li>
+      </ol>
+      <div class="row"><button class="btn" id="bShow">Show me how</button><button class="btn pri" id="bGot">Got it</button></div>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ================= levels (solver-checked on load) ================= */
+const LEVELS = [
+  { nums: [1, 2, 3, 4], target: 10 },
+  { nums: [2, 3, 5, 6], target: 24 },
+  { nums: [3, 4, 6, 8], target: 26 },
+  { nums: [2, 5, 7, 9], target: 46 },
+  { nums: [2, 4, 7, 8, 9], target: 34 },
+];
+const GUIDE = {
+  goal: 'Join all the dew into one drop the bud wants.',
+  steps: [
+    { kind: 'do',   at: 'pair', text: m => `Drag the ${m.a} onto the ${m.b}` },
+    { kind: 'do',   at: 'ring', text: m => `Slide onto ${m.op} and let go, or tap it` },
+    { kind: 'next', at: 'bud',  text: () => `The ${BUDN()} wants one drop of ${T()}` },
+    { kind: 'next', at: 'undo', text: () => 'Take back splits your last join' },
+  ],
+};
+const GUIDE_KEY = 'dewpond-guide-seen-v1';
+
+/* ================= constants ================= */
+const W = 390, H = 702;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const OPS = ['+', '×', '−', '÷'];            // ring order: top, right, bottom, left
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const LC = { x: 195, y: 405 }, LEAF_R = 150, PLACE_R = 104;
+const BUD = { x: 318, y: 152, bx: 328, by: 296 };
+const TAG = { x: 272, y: 196, w: 54, h: 36 };
+const RING_GAP = 20, SLOT_R = 14, SNAP = 24;
+// big drops stay nearer the middle so their signs never reach the edge or the buttons
+const placeR = r => PLACE_R - Math.max(0, r - 26);
+// drops keep far enough apart that one drop's signs never sit on top of a neighbour's
+const spacing = (a, b) => Math.max(a.r + b.r + 8, 2 * (Math.max(a.r, b.r) + RING_GAP) + 6);
+const rOf = v => Math.min(40, 22 + 3.4 * Math.log2(Math.max(1, v)));
+
+/* ================= seasons: one bud per level, the pond walks through a year =================
+   Only the look changes (water, leaf, flower, one seasonal motion). Rules, levels and feel stay the same. */
+const LOTUS = { kind: 'lotus', outer: 9, inner: 6, len: [30, 8], wid: [10, 4], inLen: [22, 4], inWid: [8, 3],
+  out: ['#F6D5DF', '#D9789C'], inn: ['#FBE6EC', '#E99AB5'], heart: 'lotus', petal: '#EFA9C0' };
+const DAY_SLOT = { hollow: ['rgba(40,78,52,.30)', 'rgba(40,78,52,.16)', 'rgba(255,255,255,.18)'], text: '#3E4254', on: '#20232E' };
+const THEMES = [
+  { // 1 · summer morning
+    bud: 'lotus bud', win: n => `The lotus is open! One drop of ${n}`, pan: 'Drifting back to a summer morning',
+    water: ['#E6F0EA', '#CBE0DA'], glow: [60, 30, 440, 'rgba(255,236,214,.55)'], pads: ['rgba(126,163,128,.22)', 'rgba(255,255,255,.14)'],
+    leaf: { c: ['#B7D2A4', '#97BC88', '#7EA676'], vein: 'rgba(214,234,196,.42)', navel: '230,242,214', shadow: 'rgba(52,96,84,.22)' },
+    stem: '#7FA57A', flower: LOTUS, amb: 'ripples', deco: [1, .3, .28], slot: DAY_SLOT },
+  { // 2 · summer rain
+    bud: 'lotus bud', win: n => `The lotus opens in the rain! One drop of ${n}`, pan: 'Drifting on. A soft rain begins',
+    water: ['#D6E1E3', '#B8C9CD'], glow: [195, -60, 560, 'rgba(255,255,255,.34)'], pads: ['rgba(104,146,120,.25)', 'rgba(255,255,255,.12)'],
+    leaf: { c: ['#AED3A0', '#8AB97E', '#6E9E6A'], vein: 'rgba(214,236,200,.40)', navel: '226,242,214', shadow: 'rgba(48,88,84,.22)', extra: 'wet' },
+    stem: '#76A072', flower: LOTUS, amb: 'rain', deco: [.7, .3, .3], slot: DAY_SLOT },
+  { // 3 · autumn: the leaf goes gold at the edge, a few fallen leaves float by
+    bud: 'lotus bud', win: n => `The late lotus is open! One drop of ${n}`, pan: 'Drifting on into autumn',
+    water: ['#EBE8D8', '#D3D6C1'], glow: [60, 30, 440, 'rgba(255,230,190,.5)'], pads: ['rgba(168,146,88,.22)', 'rgba(255,255,255,.12)'],
+    leaf: { c: ['#BDCC98', '#A3B27A', '#8F9B64'], vein: 'rgba(232,236,196,.40)', navel: '238,240,206', shadow: 'rgba(84,92,60,.22)', extra: 'autumn' },
+    stem: '#98A36A',
+    flower: { kind: 'lotus', outer: 8, inner: 5, len: [29, 7], wid: [12, 5], inLen: [21, 4], inWid: [9, 4],
+      out: ['#FBE6D4', '#E2976E'], inn: ['#FDF1E5', '#ECB38D'], heart: 'pod', petal: '#F0B693' },
+    amb: 'leaves', deco: [1, .3, .28], slot: DAY_SLOT },
+  { // 4 · first frost: pale icy water, thin ice at the edges, a plum branch, now and then a snowflake
+    bud: 'plum bud', win: n => `The plum is in blossom! One drop of ${n}`, pan: 'Drifting on. The first frost',
+    water: ['#EAF0F2', '#D2DDE2'], glow: [60, 30, 460, 'rgba(255,255,255,.55)'], pads: ['rgba(136,146,126,.2)', 'rgba(255,255,255,.16)'],
+    leaf: { c: ['#B2C2A9', '#95A88F', '#7F927F'], vein: 'rgba(230,238,226,.42)', navel: '238,244,236', shadow: 'rgba(60,84,96,.2)', extra: 'frost' },
+    branch: true, base: { x: 316, y: 304 }, ice: true,
+    flower: { kind: 'plum', bud: ['#E58CA5', '#C9607E'], open: ['#FFFFFF', '#F1C4D1'], petal: '#F6D2DC', round: true },
+    amb: 'snow', deco: [1, .3, .28], slot: DAY_SLOT },
+  { // 5 · moonlit night: deeper water, the moon in it, a few fireflies, a white night lily
+    bud: 'lily bud', win: () => 'The lily opens under the moon. What a pond!', pan: 'Drifting on into a moonlit night',
+    water: ['#48616F', '#2F4554'], glow: [124, 178, 260, 'rgba(226,232,214,.16)'], pads: ['rgba(18,38,44,.42)', 'rgba(210,226,232,.05)'],
+    leaf: { c: ['#88A698', '#6B8A7E', '#557367'], vein: 'rgba(200,224,212,.30)', navel: '214,232,220', shadow: 'rgba(8,20,26,.38)', extra: 'moon' },
+    stem: '#5F8273', night: true, moon: true,
+    flower: { kind: 'lotus', outer: 14, inner: 10, len: [30, 10], wid: [5.5, 2.6], inLen: [22, 6], inWid: [4.6, 2],
+      out: ['#FFFFFF', '#CBD9E8'], inn: ['#FFFEF6', '#E9E2C6'], heart: 'stamen', glow: true, petal: '#EEF2F8' },
+    amb: 'fireflies', deco: [.3, .06, .12],
+    slot: { hollow: ['rgba(10,24,30,.50)', 'rgba(10,24,30,.34)', 'rgba(255,255,255,.10)'], text: '#F3F2EA', on: '#FFFFFF' } },
+];
+const BUDN = () => THEMES[S.level].bud;
+
+/* ================= sound: wood kit (copied) + pond sounds ================= */
+const SFX = (()=>{
+  let ac, out, noise;
+  function ctx(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+      out=ac.createGain(); out.gain.value=.7; out.connect(ac.destination);
+      const n=Math.floor(ac.sampleRate*.04); noise=ac.createBuffer(1,n,ac.sampleRate); const d=noise.getChannelData(0);
+      for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4); }
+    if(ac.state==='suspended') ac.resume();
+    return ac;
+  }
+  function knock(t,f,vol,dec){
+    const c=ac, bp=c.createBiquadFilter(), ng=c.createGain(), src=c.createBufferSource();
+    bp.type='bandpass'; bp.frequency.value=f*2.4; bp.Q.value=3; ng.gain.value=vol*.8;
+    src.buffer=noise; src.connect(bp).connect(ng).connect(out); src.start(t);
+    [[1,1],[2.76,.28]].forEach(([m,a])=>{ const o=c.createOscillator(), g=c.createGain();
+      o.frequency.setValueAtTime(f*m*1.04,t); o.frequency.exponentialRampToValueAtTime(f*m,t+.015);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*a,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+dec*(m>1?.5:1));
+      o.connect(g).connect(out); o.start(t); o.stop(t+dec+.03); });
+  }
+  function bar(t,f,vol,dec=.4){
+    [[1,1],[3.93,.14]].forEach(([m,a])=>{ const o=ac.createOscillator(), g=ac.createGain();
+      o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*a,t+.004);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dec*(m>1?.3:1)); o.connect(g).connect(out); o.start(t); o.stop(t+dec+.05); });
+  }
+  // pond: a water "bloop" (sine sweep) — up when drops join, down when they split
+  function bloop(t,f0,f1,vol,dur){
+    const o=ac.createOscillator(), g=ac.createGain(); o.type='sine';
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur*.7);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t+dur+.02);
+  }
+  const play=fn=>{ if(!ctx()) return; fn(ac.currentTime+.01); };
+  const semi=(f,n)=>f*Math.pow(2,n/12), STEP=[0,2,4,7,9,12,14,16,19];
+  return {
+    tap:()=>play(t=>knock(t,1500,.18,.035)),
+    pick:()=>play(t=>knock(t,1180,.3,.045)),
+    place:()=>play(t=>knock(t,880,.42,.06)),
+    release:()=>play(t=>{ knock(t,760,.3,.05); knock(t+.06,600,.24,.05); }),
+    hint:()=>play(t=>{ bar(t,1046,.12,.3); bar(t+.09,1318,.12,.35); }),
+    nope:()=>play(t=>knock(t,300,.4,.1)),
+    wrong:()=>play(t=>{ knock(t,330,.45,.12); knock(t+.11,250,.4,.14); }),
+    correct:n=>play(t=>{ for(let i=0;i<n;i++) knock(t+i*.07,semi(880,STEP[i]),.38,.06); bar(t+n*.07,semi(523,12),.14,.5); }),
+    win:n=>play(t=>{ for(let i=0;i<n;i++) knock(t+i*.07,semi(784,STEP[i%STEP.length]),.32,.06);
+      const e=t+n*.07+.05; [0,4,7,12].forEach((k,j)=>bar(e+j*.09,semi(523,k),.16,.7)); }),
+    join:()=>play(t=>{ knock(t,880,.36,.06); bloop(t+.01,260,780,.22,.12); }),
+    split:()=>play(t=>{ bloop(t,700,240,.18,.12); knock(t+.07,760,.26,.05); }),
+    drip:()=>play(t=>{ bloop(t,900,1500,.07,.07); }),
+    plink:()=>play(t=>{ bloop(t,520,1300,.16,.12); bar(t+.05,semi(1046,7),.1,.5); }),
+  };
+})();
+
+/* ================= rules + solver ================= */
+function calc(a, b, op) {
+  if (op === '+') return a + b;
+  if (op === '×') return a * b;
+  if (op === '−') return a - b > 0 ? a - b : null;
+  if (op === '÷') return b > 0 && a % b === 0 ? a / b : null;
+  return null;
+}
+function reason(a, b, op) {
+  if (op === '−') return a === b ? `${a} − ${b} leaves no water at all` : `${a} − ${b} would go below zero`;
+  if (op === '÷') return `${a} ÷ ${b} isn't a whole drop`;
+  return '';
+}
+const memo = new Map();
+function solvable(vals, t) {
+  if (vals.length === 1) return vals[0] === t;
+  const k = t + '|' + vals.slice().sort((x, y) => x - y).join(',');
+  if (memo.has(k)) return memo.get(k);
+  let ok = false;
+  for (let i = 0; i < vals.length && !ok; i++) for (let j = 0; j < vals.length && !ok; j++) {
+    if (i === j) continue;
+    for (const op of OPS) {
+      if ((op === '+' || op === '×') && i > j) continue;
+      const r = calc(vals[i], vals[j], op); if (r == null) continue;
+      const next = vals.filter((_, q) => q !== i && q !== j); next.push(r);
+      if (solvable(next, t)) { ok = true; break; }
+    }
+  }
+  memo.set(k, ok); return ok;
+}
+function nextMove(vals, t) {
+  for (const op of OPS) for (let i = 0; i < vals.length; i++) for (let j = 0; j < vals.length; j++) {
+    if (i === j) continue;
+    const r = calc(vals[i], vals[j], op); if (r == null) continue;
+    const next = vals.filter((_, q) => q !== i && q !== j); next.push(r);
+    if (solvable(next, t)) return { i, j, op, r };
+  }
+  return null;
+}
+LEVELS.forEach((L, n) => { if (!solvable(L.nums, L.target)) console.error('Level ' + (n + 1) + ' has no solution'); });
+
+/* ================= canvas setup ================= */
+const card = document.getElementById('card');
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const gd = document.getElementById('gd'), gctx = gd.getContext('2d');
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+[cv, gd].forEach(c => { c.width = W * DPR; c.height = H * DPR; });
+ctx.setTransform(DPR, 0, 0, DPR, 0, 0); gctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+const FONT = 'Manrope, system-ui, sans-serif';
+function fit() { const s = Math.min(1, (innerWidth - 8) / W, (innerHeight - 8) / H); card.style.transform = s < 1 ? `scale(${s})` : ''; }
+addEventListener('resize', fit); fit();
+
+function offscreen(w, h, draw) { const c = document.createElement('canvas'); c.width = w * DPR; c.height = h * DPR; const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); draw(x); return c; }
+
+// a tiny seeded random so the painted backgrounds look the same every visit
+function seeded(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+// thin ice along an edge: an irregular translucent shelf, lighter where it is thicker
+function iceShelf(x, side, y0, y1, seed) {
+  const R = seeded(seed), pts = [];
+  // ice breaks in straight-ish facets, thicker in the middle of the run
+  for (let y = y0; y <= y1; y += 22 + R() * 16) {
+    const k = Math.sin((y - y0) / (y1 - y0) * Math.PI);
+    pts.push([6 + 13 * k + R() * 8, y]);
+  }
+  const X = v => side < 0 ? v : W - v;
+  const path = () => { x.beginPath(); x.moveTo(X(-4), y0 - 10); pts.forEach(([px, py]) => x.lineTo(X(px), py)); x.lineTo(X(-4), y1 + 10); x.closePath(); };
+  x.save(); x.filter = 'blur(3px)'; x.fillStyle = 'rgba(120,150,168,.16)'; x.translate(side < 0 ? 3 : -3, 3); path(); x.fill(); x.restore();
+  x.save(); x.filter = 'blur(.5px)';
+  const g = x.createLinearGradient(X(0), 0, X(40), 0); g.addColorStop(0, 'rgba(255,255,255,.66)'); g.addColorStop(1, 'rgba(236,246,252,.34)');
+  x.fillStyle = g; path(); x.fill(); x.restore();
+  x.save(); path(); x.clip(); x.fillStyle = 'rgba(255,255,255,.5)';
+  for (let i = 0; i < 26; i++) { const py = y0 + R() * (y1 - y0), px = X(2 + R() * 14); x.beginPath(); x.ellipse(px, py, 1 + R() * 4, .6 + R(), 0, 0, Math.PI * 2); x.fill(); }
+  x.restore();
+}
+// pond: water tinted by the season, faint far pads cropped by the edges
+function makeBG(th) {
+  return offscreen(W, H, x => {
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.water[0]); g.addColorStop(1, th.water[1]);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const [gx, gy, gr, gc] = th.glow;
+    const l = x.createRadialGradient(gx, gy, 10, gx, gy, gr); l.addColorStop(0, gc); l.addColorStop(1, gc.replace(/[\d.]+\)$/, '0)'));
+    x.fillStyle = l; x.fillRect(0, 0, W, H);
+    if (th.moon) {
+      // the moon lying on the water, broken into a few streaks, and a handful of reflected stars
+      const mx = 124, my = 178;
+      const h = x.createRadialGradient(mx, my, 4, mx, my, 92); h.addColorStop(0, 'rgba(246,240,206,.32)'); h.addColorStop(1, 'rgba(246,240,206,0)');
+      x.fillStyle = h; x.beginPath(); x.arc(mx, my, 92, 0, Math.PI * 2); x.fill();
+      x.save(); x.filter = 'blur(2.5px)'; x.fillStyle = 'rgba(250,246,222,.92)'; x.beginPath(); x.ellipse(mx, my, 24, 17, 0, 0, Math.PI * 2); x.fill(); x.restore();
+      x.save(); x.filter = 'blur(1px)';
+      [[-4, 26, 30, .5], [6, 36, 20, .4], [-8, 46, 13, .3], [4, -26, 22, .36], [-2, -36, 12, .24]].forEach(([dx, dy, rx, a]) => {
+        x.fillStyle = `rgba(250,244,214,${a})`; x.beginPath(); x.ellipse(mx + dx, my + dy, rx, 1.6, 0, 0, Math.PI * 2); x.fill(); });
+      x.restore();
+      const R = seeded(7);
+      for (let i = 0; i < 18; i++) {
+        const sx = 14 + R() * 362, sy = 70 + R() * 600;
+        if (dist(sx, sy, LC.x, LC.y) < LEAF_R + 16 || dist(sx, sy, mx, my) < 60 || sy > 560) continue;
+        x.fillStyle = `rgba(236,240,226,${.25 + R() * .35})`; x.beginPath(); x.arc(sx, sy, .6 + R() * .8, 0, Math.PI * 2); x.fill();
+      }
+    }
+    [[22, 168, 52, .2], [384, 520, 66, 1.9], [36, 652, 48, 4.1], [360, 74, 40, 3.2], [-4, 430, 40, 5.3]].forEach(([px, py, r, a]) => {
+      x.save(); x.translate(px, py); x.rotate(a);
+      x.fillStyle = th.pads[0]; x.beginPath(); x.ellipse(0, 0, r, r * .92, 0, .25, Math.PI * 2 - .05); x.lineTo(0, 0); x.closePath(); x.fill();
+      x.fillStyle = th.pads[1]; x.beginPath(); x.ellipse(-r * .2, -r * .2, r * .6, r * .5, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+    });
+    if (th.ice) { iceShelf(x, -1, 430, 700, 3); iceShelf(x, 1, 500, 720, 11); }
+  });
+}
+
+// the lotus leaf: wavy round, raised rim, radiating veins, soft shadow on the water
+const LEAF_PAD = 34, LEAF_SZ = (LEAF_R + LEAF_PAD) * 2;
+function leafPath(x, cx, cy, R) {
+  x.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const a = i / 120 * Math.PI * 2, rr = R * (1 + .02 * Math.sin(a * 7 + .4) + .012 * Math.sin(a * 13 + 1.3));
+    const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * .97;
+    i ? x.lineTo(px, py) : x.moveTo(px, py);
+  }
+  x.closePath();
+}
+function makeLeaf(th) {
+  const L = th.leaf;
+  return offscreen(LEAF_SZ, LEAF_SZ, x => {
+    const c = LEAF_SZ / 2;
+    x.save(); x.filter = 'blur(9px)'; x.fillStyle = L.shadow; leafPath(x, c + 8, c + 13, LEAF_R); x.fill(); x.restore();
+    const g = x.createRadialGradient(c - 40, c - 46, 10, c, c, LEAF_R * 1.05);
+    g.addColorStop(0, L.c[0]); g.addColorStop(.55, L.c[1]); g.addColorStop(1, L.c[2]);
+    x.fillStyle = g; leafPath(x, c, c, LEAF_R); x.fill();
+    x.save(); leafPath(x, c, c, LEAF_R); x.clip();
+    // autumn: the rim turns gold first, with a few small brown spots
+    if (L.extra === 'autumn') {
+      const y = x.createRadialGradient(c, c, LEAF_R * .62, c, c, LEAF_R * 1.02);
+      y.addColorStop(0, 'rgba(222,178,84,0)'); y.addColorStop(.6, 'rgba(222,178,84,.38)'); y.addColorStop(1, 'rgba(206,150,62,.72)');
+      x.fillStyle = y; x.fillRect(0, 0, LEAF_SZ, LEAF_SZ);
+      [[.86, 2.3, 7], [.9, 4.0, 5], [.82, 5.6, 6], [.92, .9, 4.5]].forEach(([d, a, r]) => {
+        const px = c + Math.cos(a) * LEAF_R * d, py = c + Math.sin(a) * LEAF_R * d;
+        const s = x.createRadialGradient(px, py, 0, px, py, r); s.addColorStop(0, 'rgba(140,96,48,.34)'); s.addColorStop(1, 'rgba(140,96,48,0)');
+        x.fillStyle = s; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+      });
+    }
+    // raised rim: light on top-left, shade on bottom-right
+    x.lineWidth = 14; x.strokeStyle = 'rgba(255,255,255,.16)'; leafPath(x, c - 3, c - 3, LEAF_R); x.stroke();
+    x.lineWidth = 18; x.strokeStyle = 'rgba(46,84,52,.12)'; leafPath(x, c + 5, c + 6, LEAF_R); x.stroke();
+    // veins
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * Math.PI * 2 + .1, ex = c + Math.cos(a) * LEAF_R * .98, ey = c + Math.sin(a) * LEAF_R * .95;
+      const nx = -Math.sin(a), ny = Math.cos(a);
+      x.fillStyle = L.vein;
+      x.beginPath(); x.moveTo(c + nx * 2.2, c + ny * 2.2); x.quadraticCurveTo(c + Math.cos(a + .05) * LEAF_R * .5, c + Math.sin(a + .05) * LEAF_R * .5, ex, ey);
+      x.quadraticCurveTo(c + Math.cos(a + .05) * LEAF_R * .5, c + Math.sin(a + .05) * LEAF_R * .5, c - nx * 2.2, c - ny * 2.2); x.fill();
+    }
+    // first frost: a pale bloom at the rim and a fine powder of white
+    if (L.extra === 'frost') {
+      const f = x.createRadialGradient(c, c, LEAF_R * .7, c, c, LEAF_R * 1.02);
+      f.addColorStop(0, 'rgba(255,255,255,0)'); f.addColorStop(1, 'rgba(250,253,255,.55)');
+      x.fillStyle = f; x.fillRect(0, 0, LEAF_SZ, LEAF_SZ);
+      const R = seeded(21);
+      for (let i = 0; i < 240; i++) {
+        const a = R() * Math.PI * 2, d = LEAF_R * (1 - Math.pow(R(), 2.2) * .75);
+        x.fillStyle = `rgba(255,255,255,${.25 + R() * .4})`; x.beginPath(); x.arc(c + Math.cos(a) * d, c + Math.sin(a) * d, .5 + R() * .9, 0, Math.PI * 2); x.fill();
+      }
+    }
+    // rain: the leaf is wet, so its sheen is a little stronger
+    if (L.extra === 'wet') {
+      const w = x.createRadialGradient(c - 52, c - 58, 4, c - 52, c - 58, 90); w.addColorStop(0, 'rgba(255,255,255,.22)'); w.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = w; x.fillRect(0, 0, LEAF_SZ, LEAF_SZ);
+    }
+    // moonlight: a cool sheen from the upper left
+    if (L.extra === 'moon') {
+      const m = x.createRadialGradient(c - 60, c - 66, 4, c - 60, c - 66, 150); m.addColorStop(0, 'rgba(226,236,230,.22)'); m.addColorStop(1, 'rgba(226,236,230,0)');
+      x.fillStyle = m; x.fillRect(0, 0, LEAF_SZ, LEAF_SZ);
+    }
+    const n = x.createRadialGradient(c - 2, c - 2, 1, c, c, 16); n.addColorStop(0, `rgba(${L.navel},.9)`); n.addColorStop(1, `rgba(${L.navel},0)`);
+    x.fillStyle = n; x.beginPath(); x.arc(c, c, 16, 0, Math.PI * 2); x.fill();
+    x.restore();
+  });
+}
+let BGS = [], LEAFS = [];
+function buildSeasons() { BGS = THEMES.map(makeBG); LEAFS = THEMES.map(makeLeaf); }
+
+/* ================= state ================= */
+let S = {};
+let NID = 1;
+let drops = [], history = [], parts = [], ripples = [];
+let P = { down: false };
+let t = 0, last = 0, raf = 0;
+const T = () => LEVELS[S.level].target;
+
+function mkDrop(v, x, y) {
+  return { id: NID++, v, r: rOf(v), x, y, vx: 0, vy: 0, hx: x, hy: y, s: 1, vs: 0, ts: 1, lift: 0, liftT: 0,
+    held: false, snap: false, wobT: -9, wobA: 0, ph: Math.random() * 6.28, wait: 0, falling: false, alpha: 1 };
+}
+function startSpots(n) {
+  const rad = n === 4 ? 80 : 94, base = n === 4 ? -Math.PI * .75 : -Math.PI / 2;
+  return Array.from({ length: n }, (_, i) => {
+    const a = base + i / n * Math.PI * 2 + (Math.random() - .5) * .14, rr = rad + (Math.random() - .5) * 6;
+    return { x: LC.x + Math.cos(a) * rr, y: LC.y + Math.sin(a) * rr };
+  });
+}
+function setupLevel(n, entry, delay) {
+  S.level = n; S.phase = entry ? 'entry' : 'play'; S.sel = null; S.choose = null; S.hint = null; S.near = false;
+  S.bloom = 0; S.tagDone = false; S.shake = -9; S.win = null; S.enterT = 0;
+  history = []; parts.length = 0;
+  const L = LEVELS[n], spots = startSpots(L.nums.length);
+  // land center-out with a little randomness
+  const order = spots.map((p, i) => ({ i, d: Math.hypot(p.x - LC.x, p.y - LC.y) + Math.random() * 30 })).sort((a, b) => a.d - b.d);
+  drops = L.nums.map((v, i) => mkDrop(v, spots[i].x, spots[i].y));
+  S.start = drops.map(d => ({ v: d.v, x: d.hx, y: d.hy }));
+  if (entry) order.forEach((o, k) => { const d = drops[o.i]; d.wait = (delay || .15) + k * .09; d.alpha = 0; if (!RM) { d.y = d.hy - 90; d.s = .6; d.falling = true; } });
+  document.getElementById('lvl').textContent = `Bud ${n + 1}/${LEVELS.length}`;
+  bNext.hidden = true; bUndo.hidden = false; syncUndo(); clearHintUI();
+  say(`Join the dew into one drop of ${L.target}`);
+}
+
+/* ================= DOM ================= */
+const $ = id => document.getElementById(id);
+const bUndo = $('bUndo'), bNext = $('bNext'), bHint = $('bHint'), bReset = $('bReset'), bRules = $('bRules');
+const sayEl = $('say'), gNext = $('gNext'), rules = $('rules');
+let sayLock = false;
+function say(s, force) { if (G.on && !force) return; sayEl.textContent = s; }
+function syncUndo() { bUndo.disabled = history.length === 0; }
+function clearHintUI() { S.hint = null; bUndo.classList.remove('hl'); }
+
+/* ================= helpers ================= */
+const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOutBack = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function bob() { return RM ? 0 : Math.sin(t * Math.PI * 2 / 4.6) * 1.6; }
+function sway() { return RM ? 0 : Math.sin(t * Math.PI * 2 / 5.2) * .035; }
+function slotPos(b, k) { const R = b.r + RING_GAP; return { x: b.hx + DIRS[k][0] * R, y: b.hy + DIRS[k][1] * R }; }
+function clampHome(x, y, r) {
+  const R = placeR(r || 22), dx = x - LC.x, dy = y - LC.y, d = Math.hypot(dx, dy);
+  return d > R ? { x: LC.x + dx / d * R, y: LC.y + dy / d * R } : { x, y };
+}
+function dropAt(p) {
+  let best = null, bd = 1e9;
+  for (const d of drops) { if (d.wait > 0) continue; const dd = dist(p.x, p.y, d.x, d.y); if (dd < Math.max(d.r, 22) + 6 && dd < bd) { bd = dd; best = d; } }
+  return best;
+}
+function wobble(d, a) { if (RM) return; d.wobT = t; d.wobA = a; }
+function splash(x, y, n, spread, kind) {
+  for (let i = 0; i < n && parts.length < 150; i++) {
+    const a = Math.random() * Math.PI * 2, sp = spread * (.5 + Math.random() * .7);
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: .45 + Math.random() * .3, r: 2 + Math.random() * 3.2, kind: kind || 'bead', rot: Math.random() * 6, vr: (Math.random() - .5) * 4 });
+  }
+}
+function ring(x, y, maxR, dur) { ripples.push({ x, y, t0: t, dur: dur || 3.6, maxR: maxR || 60 }); }
+
+/* ================= join / take back ================= */
+function tryJoin(a, b, op) {
+  const r = calc(a.v, b.v, op);
+  if (r == null) {
+    SFX.nope(); say(reason(a.v, b.v, op));
+    a.held = false; a.snap = false; a.liftT = S.sel === a ? 1 : 0;
+    return false;
+  }
+  history.push({ drops: drops.map(d => ({ id: d.id, v: d.v, x: d.hx, y: d.hy })), a: a.v, b: b.v, op, aid: a.id, bid: b.id });
+  const c = mkDrop(r, b.hx, b.hy);
+  const h = clampHome(b.hx, b.hy, c.r); c.hx = h.x; c.hy = h.y;
+  c.s = RM ? 1 : .78; c.ts = 1; wobble(c, .14);
+  history[history.length - 1].cid = c.id;
+  drops = drops.filter(d => d !== a && d !== b); drops.push(c);
+  if (!RM) splash(b.hx, b.hy, 12, 120);
+  SFX.join();
+  S.sel = null; S.choose = null; S.near = false; clearHintUI(); syncUndo();
+  P.cand = null;
+  G.onJoin();
+  if (drops.length === 1) setTimeout(() => checkEnd(c), RM ? 60 : 260);
+  else say(`${a.v} ${op} ${b.v} = ${r}. ${drops.length} drops left`);
+  return true;
+}
+function takeBack() {
+  if (S.phase !== 'play') return;
+  const h = history.pop();
+  if (!h) { SFX.nope(); say('Nothing to take back yet'); return; }
+  const c = drops.find(d => d.id === h.cid) || drops[drops.length - 1];
+  const keep = new Map(drops.filter(d => d !== c).map(d => [d.id, d]));
+  drops = h.drops.map(o => {
+    if (keep.has(o.id)) return keep.get(o.id);
+    const d = mkDrop(o.v, c.x, c.y); d.id = o.id; d.hx = o.x; d.hy = o.y; d.s = RM ? 1 : .8; wobble(d, .1);
+    if (RM) { d.x = o.x; d.y = o.y; }
+    return d;
+  });
+  S.sel = null; S.choose = null; S.shake = -9; clearHintUI(); syncUndo();
+  SFX.split(); if (!RM) splash(c.x, c.y, 8, 90);
+  say(`Took back ${h.a} ${h.op} ${h.b}`);
+}
+function resetLevel() {
+  if (S.phase === 'pan' || S.phase === 'entry') return;
+  G.end();
+  const L = LEVELS[S.level], wasWin = S.phase !== 'play';
+  const c = drops[0] || { x: LC.x, y: LC.y };
+  S.phase = 'play'; S.sel = null; S.choose = null; S.bloom = 0; S.tagDone = false; S.win = null; parts.length = 0; S.near = false; S.shake = -9;
+  history = []; clearHintUI(); syncUndo(); bNext.hidden = true; bUndo.hidden = false;
+  drops = S.start.map(o => { const d = mkDrop(o.v, wasWin ? LC.x : c.x, wasWin ? LC.y : c.y); d.hx = o.x; d.hy = o.y; if (RM) { d.x = o.x; d.y = o.y; } wobble(d, .08); return d; });
+  SFX.release();
+  say(`Fresh dew. Join it into one drop of ${L.target}`);
+}
+function checkEnd(c) {
+  if (drops.length !== 1 || S.phase !== 'play') return;
+  if (c.v === T()) startWin(c);
+  else { SFX.wrong(); S.shake = t; say(`One drop of ${c.v}, but the ${BUDN()} wants ${T()}`); }
+}
+
+/* ================= win, next, pan ================= */
+function startWin(d) {
+  S.phase = 'win'; S.tagDone = true; S.win = { t: 0, d, x0: d.x, y0: d.y, splashed: false, shown: false };
+  d.liftT = 1; SFX.correct(4); G.end(true);
+}
+function finishWinText() {
+  const last = S.level === LEVELS.length - 1;
+  say(THEMES[S.level].win(T()));
+  bUndo.hidden = true; bNext.hidden = false; bNext.textContent = last ? 'Play again' : 'Next round';
+}
+function nextRound() {
+  if (S.phase !== 'won') return;
+  SFX.tap();
+  const nxt = (S.level + 1) % LEVELS.length;
+  S.pan = { t: 0, from: S.level }; S.phase = 'pan'; bNext.hidden = true;
+  drops = [];
+  S.nextLevel = nxt;
+  document.getElementById('lvl').textContent = `Bud ${nxt + 1}/${LEVELS.length}`;
+  say(THEMES[nxt].pan);
+}
+
+/* ================= hint ================= */
+function hint() {
+  SFX.hint(); G.end();
+  if (S.phase === 'won') { say('Tap Next round to go on', true); return; }
+  if (S.phase !== 'play') return;
+  clearHintUI(); if (S.sel) S.sel.liftT = 0; S.sel = null; S.choose = null;
+  const vals = drops.map(d => d.v), m = vals.length > 1 ? nextMove(vals, T()) : null;
+  if (!m) { bUndo.classList.add('hl'); say(history.length ? 'Take back a step first' : 'Try Reset for fresh dew'); return; }
+  const a = drops[m.i], b = drops[m.j];
+  S.hint = { a, b, k: OPS.indexOf(m.op), t0: t };
+  say(`${a.v} ${m.op} ${b.v}: drag ${a.v} onto ${b.v}`);
+}
+
+/* ================= input ================= */
+function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+function slotAt(b, p) { for (let k = 0; k < 4; k++) { const s = slotPos(b, k); if (dist(p.x, p.y, s.x, s.y) < 24) return k; } return -1; }
+function candidateFor(a, p) {
+  const live = drops.filter(d => d !== a && d.wait <= 0);
+  const inRange = d => dist(p.x, p.y, d.hx, d.hy) < d.r + RING_GAP + 26;
+  const cur = P.cand && live.includes(P.cand) ? P.cand : null;
+  const signDist = d => Math.min(...[0, 1, 2, 3].map(k => { const s = slotPos(d, k); return dist(p.x, p.y, s.x, s.y); })) - (d === cur ? 6 : 0);
+  // a finger on a sign spot belongs to the drop whose spot is nearest (the open ring gets a small head start)
+  let signed = null, sd = SNAP;
+  for (const d of live) { const v = signDist(d); if (v < sd) { sd = v; signed = d; } }
+  if (signed) return signed;
+  // otherwise keep the ring that's already open
+  if (cur && inRange(cur)) return cur;
+  let best = null, bd = 1e9;
+  for (const d of live) { const dd = dist(p.x, p.y, d.hx, d.hy); if (inRange(d) && dd < bd) { bd = dd; best = d; } }
+  return best;
+}
+function sectorFor(b, p, prev) {
+  const dx = p.x - b.hx, dy = p.y - b.hy;
+  if (Math.hypot(dx, dy) < b.r * .45) return prev;
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+}
+cv.addEventListener('pointerdown', e => {
+  if (S.phase !== 'play' || !rules.hidden) return;
+  const p = pt(e);
+  if (S.choose) {
+    const k = slotAt(S.choose.b, p);
+    if (k >= 0) { G.onRingOpen(); tryJoin(S.choose.a, S.choose.b, OPS[k]); return; }
+  }
+  const d = dropAt(p);
+  if (!d) { if (S.sel) { S.sel.liftT = 0; S.sel = null; S.choose = null; SFX.place(); say(`Join the dew into one drop of ${T()}`); } return; }
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  P = { down: true, id: e.pointerId, sx: p.x, sy: p.y, x: p.x, y: p.y, drop: d, drag: false, cand: null, sector: -1 };
+  wobble(d, .07);
+  if (!S.sel || S.sel === d) { d.liftT = 1; SFX.pick(); } else SFX.tap();
+});
+addEventListener('pointermove', e => {
+  if (!P.down || e.pointerId !== P.id) return;
+  const p = pt(e); P.x = p.x; P.y = p.y;
+  const d = P.drop;
+  if (!P.drag && dist(p.x, p.y, P.sx, P.sy) > 6) {
+    P.drag = true;
+    if (S.sel && S.sel !== d) { S.sel.liftT = 0; }
+    S.sel = null; S.choose = null; clearHintUI();
+    d.held = true; d.liftT = 1;
+  }
+  if (!P.drag) return;
+  const c = candidateFor(d, p);
+  if (c !== P.cand) { P.sector = -1; if (c) G.onRingOpen(); }
+  P.cand = c;
+  let snapped = false;
+  if (c) {
+    const k = sectorFor(c, p, P.sector);
+    if (k !== P.sector && k >= 0) SFX.tap();
+    P.sector = k;
+    if (k >= 0) {
+      const s = slotPos(c, k), r = calc(d.v, c.v, OPS[k]);
+      if (dist(p.x, p.y, s.x, s.y) < SNAP) { snapped = true; d.snapX = s.x; d.snapY = s.y; }
+      S.near = r != null && drops.length === 2 && r === T();
+      if (r == null) say(reason(d.v, c.v, OPS[k]));
+      else say(S.near ? `${d.v} ${OPS[k]} ${c.v} = ${r}, just what the ${BUDN()} wants` : `${d.v} ${OPS[k]} ${c.v} = ${r}. Let go to join`);
+    } else { S.near = false; say(`Slide toward a sign to join ${d.v} and ${c.v}`); }
+  } else { S.near = false; say(`Join the dew into one drop of ${T()}`); }
+  if (snapped !== d.snap) d.unsnapT = t;
+  d.snap = snapped;
+  if (!snapped && t - (d.unsnapT || -9) > .08) { d.x = p.x; d.y = p.y; d.vx = d.vy = 0; }
+});
+function endPointer(e) {
+  if (!P.down || e.pointerId !== P.id) return;
+  P.down = false;
+  const d = P.drop, p = { x: P.x, y: P.y };
+  if (!drops.includes(d)) return;
+  if (P.drag) {
+    d.held = false; S.near = false;
+    const c = P.cand, k = P.sector;
+    if (c && k >= 0) {
+      d.snap = false;
+      if (!tryJoin(d, c, OPS[k])) G.onCancel();
+    } else if (c) {
+      S.sel = d; S.choose = { a: d, b: c }; d.liftT = 1; d.snap = false; SFX.place();
+      say(`Tap a sign to join ${d.v} and ${c.v}`);
+    } else if (dist(p.x, p.y, LC.x, LC.y) < LEAF_R - 10) {
+      const h = clampHome(p.x, p.y, d.r); d.hx = h.x; d.hy = h.y; d.liftT = 0; d.snap = false; wobble(d, .1); SFX.place(); G.onCancel();
+    } else { d.liftT = 0; d.snap = false; SFX.release(); G.onCancel(); say(`Join the dew into one drop of ${T()}`); }
+    P.cand = null;
+    return;
+  }
+  // tap path: tap a drop to lift it, tap another to open its signs, tap a sign
+  if (S.choose) {
+    if (d === S.choose.a) { d.liftT = 0; S.sel = null; S.choose = null; SFX.place(); say(`Join the dew into one drop of ${T()}`); }
+    else if (d !== S.choose.b) { S.choose.b = d; G.onRingOpen(); say(`Tap a sign to join ${S.choose.a.v} and ${d.v}`); }
+  } else if (S.sel) {
+    if (d === S.sel) { d.liftT = 0; S.sel = null; SFX.place(); say(`Join the dew into one drop of ${T()}`); }
+    else { S.choose = { a: S.sel, b: d }; G.onRingOpen(); say(`Tap a sign to join ${S.sel.v} and ${d.v}`); }
+  } else { S.sel = d; d.liftT = 1; clearHintUI(); say(`Now drag or tap another drop for ${d.v}`); }
+}
+addEventListener('pointerup', endPointer);
+addEventListener('pointercancel', endPointer);
+
+bUndo.onclick = () => { SFX.tap(); takeBack(); };
+bNext.onclick = nextRound;
+bHint.onclick = () => hint();
+bReset.onclick = () => resetLevel();
+bRules.onclick = () => { SFX.tap(); rules.hidden = false; };
+$('bGot').onclick = () => { SFX.tap(); rules.hidden = true; };
+$('bShow').onclick = () => {
+  SFX.tap(); rules.hidden = true;
+  if (S.phase === 'pan' || S.phase === 'entry') return;
+  resetLevel(); setTimeout(() => G.start(), RM ? 50 : 650);
+};
+gNext.onclick = () => { SFX.tap(); G.next(); };
+
+/* ================= first-time guide ================= */
+const G = {
+  on: false, step: 0, m: null, t0: 0,
+  start() {
+    const vals = drops.map(d => d.v), m = nextMove(vals, T());
+    if (!m) return;
+    this.m = { A: drops[m.i], B: drops[m.j], a: drops[m.i].v, b: drops[m.j].v, op: m.op, k: OPS.indexOf(m.op) };
+    this.on = true; this.step = 0; this.t0 = t; this.show();
+  },
+  show() {
+    const st = GUIDE.steps[this.step];
+    say(st.text(this.m), true);
+    gNext.hidden = st.kind !== 'next';
+    if (st.at === 'bud') { gNext.style.left = (TAG.x - 30) + 'px'; gNext.style.top = (TAG.y + 44) + 'px'; }
+    if (st.at === 'undo') { gNext.style.left = '276px'; gNext.style.top = '600px'; }
+    this.t0 = t;
+  },
+  go(n) { this.step = n; this.show(); },
+  onRingOpen() { if (this.on && this.step === 0) this.go(1); },
+  onCancel() { if (this.on && this.step === 1) this.go(0); },
+  onJoin() { if (this.on && this.step <= 1) this.go(2); },
+  next() { if (!this.on) return; if (this.step >= GUIDE.steps.length - 1) this.end(); else this.go(this.step + 1); },
+  end(silent) {
+    if (!this.on) return;
+    this.on = false; gNext.hidden = true; gctx.clearRect(0, 0, W, H);
+    try { localStorage.setItem(GUIDE_KEY, '1'); } catch (_) {}
+    if (!silent && S.phase === 'play') say(drops.length > 1 ? `Join the dew into one drop of ${T()}` : sayEl.textContent, true);
+  },
+};
+function drawGuide() {
+  gctx.clearRect(0, 0, W, H);
+  if (!G.on) return;
+  const st = GUIDE.steps[G.step], holes = [];
+  let from = null, to = null;
+  const A = G.m.A, B = (P.down && P.cand) || (S.choose && S.choose.b) || G.m.B;
+  if (st.at === 'pair') {
+    if (drops.includes(A)) { holes.push([A.x, A.y, A.r + 16]); from = { x: A.x, y: A.y }; }
+    if (drops.includes(G.m.B)) { holes.push([G.m.B.x, G.m.B.y, G.m.B.r + 16]); to = { x: G.m.B.x, y: G.m.B.y }; }
+  } else if (st.at === 'ring') {
+    if (drops.includes(B)) { holes.push([B.hx, B.hy, B.r + RING_GAP + 28]); const s = slotPos(B, G.m.k); from = { x: B.hx, y: B.hy }; to = s; }
+    if (S.choose && drops.includes(S.choose.a)) holes.push([S.choose.a.x, S.choose.a.y, S.choose.a.r + 12]);
+  } else if (st.at === 'bud') { holes.push([BUD.x - 18, BUD.y + 24, 78]); to = { x: TAG.x, y: TAG.y }; }
+  else if (st.at === 'undo') { holes.push(['rect', 125, 586, 140, 60]); to = { x: 256, y: 596 }; }
+  gctx.fillStyle = 'rgba(32,35,46,.28)';
+  gctx.beginPath(); gctx.rect(0, 0, W, H);
+  holes.forEach(h => { if (h[0] === 'rect') gctx.roundRect(h[1], h[2], h[3], h[4], 18); else { gctx.moveTo(h[0] + h[2], h[1]); gctx.arc(h[0], h[1], h[2], 0, Math.PI * 2); } });
+  gctx.fill('evenodd');
+  // the white dot: travels along the gesture for do-steps, breathes in place for look-steps
+  let x, y; const age = t - G.t0;
+  if (from && to) { const cyc = 1.9, u = (age % cyc) / 1.25, e = ease(clamp(u, 0, 1)); x = from.x + (to.x - from.x) * e; y = from.y + (to.y - from.y) * e; }
+  else if (to) { x = to.x; y = to.y; } else return;
+  const pul = RM ? 1 : 1 + .15 * Math.sin(age * Math.PI * 2 / 1.1);
+  gctx.save(); gctx.shadowColor = 'rgba(32,35,46,.3)'; gctx.shadowBlur = 8; gctx.shadowOffsetY = 2;
+  gctx.fillStyle = '#fff'; gctx.beginPath(); gctx.arc(x, y, 9 * pul, 0, Math.PI * 2); gctx.fill(); gctx.restore();
+}
+
+/* ================= physics ================= */
+function springTo(d, tx, ty, k, dt) {
+  if (RM) { d.x = tx; d.y = ty; d.vx = d.vy = 0; return; }
+  const m = Math.pow(d.r / 26, 2), c = 2 * .62 * Math.sqrt(k * m);
+  d.vx += (k * (tx - d.x) - c * d.vx) / m * dt; d.vy += (k * (ty - d.y) - c * d.vy) / m * dt;
+  d.x += d.vx * dt; d.y += d.vy * dt;
+}
+function update(dt) {
+  t += dt;
+  const sub = 2, h = dt / sub;
+  for (const d of drops) {
+    if (d.wait > 0) { d.wait -= dt; if (d.wait <= 0) { d.alpha = RM ? 1 : 1; d.wait = 0; } else continue; }
+    d.lift += (d.liftT - d.lift) * Math.min(1, dt * (RM ? 60 : 16));
+    if (RM) d.s = d.ts; else for (let i = 0; i < sub; i++) { d.vs += (300 * (d.ts - d.s) - 16 * d.vs) * h; d.s += d.vs * h; }
+    if (d.held) {
+      if (d.snap) for (let i = 0; i < sub; i++) springTo(d, d.snapX, d.snapY, 1400, h);
+      else if (t - (d.unsnapT || -9) <= .08) for (let i = 0; i < sub; i++) springTo(d, P.x, P.y, 1800, h);
+    } else for (let i = 0; i < sub; i++) springTo(d, d.hx, d.hy, d.falling ? 160 : 260, h);
+    if (d.falling && d.y > d.hy - 3 && d.vy > 0) { d.falling = false; wobble(d, .16); splash(d.x, d.y, 6, 70); SFX.drip(); }
+  }
+  // drops never overlap: push resting homes apart, keep them on the leaf
+  for (let it = 0; it < 3; it++) for (let i = 0; i < drops.length; i++) for (let j = i + 1; j < drops.length; j++) {
+    const a = drops[i], b = drops[j]; if (a.wait > 0 || b.wait > 0) continue;
+    const dx = b.hx - a.hx, dy = b.hy - a.hy, dd = Math.hypot(dx, dy) || .01, need = spacing(a, b);
+    if (dd < need) {
+      const push = (need - dd) / 2, nx = dx / dd, ny = dy / dd;
+      if (!a.held) { a.hx -= nx * push; a.hy -= ny * push; }
+      if (!b.held) { b.hx += nx * push; b.hy += ny * push; }
+      [a, b].forEach(q => { const c = clampHome(q.hx, q.hy, q.r); q.hx = c.x; q.hy = c.y; });
+    }
+  }
+  for (const p of parts) { p.life += dt; const dr = Math.exp(-dt * (p.kind === 'petal' ? 1.2 : 4)); p.vx *= dr; p.vy *= dr; if (p.kind === 'petal') p.vy += 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
+  parts = parts.filter(p => p.life < p.max);
+  ripples = ripples.filter(r => t - r.t0 < r.dur);
+  updateAmbient(dt);
+
+  if (S.phase === 'entry') {
+    S.enterT += dt;
+    if (drops.every(d => d.wait <= 0 && !d.falling) && S.enterT > .4) {
+      S.phase = 'play';
+      if (S.level === 0 && !G.on && !seenGuide()) G.start();
+    }
+  }
+  if (S.phase === 'win') stepWin(dt);
+  if (S.phase === 'pan') {
+    S.pan.t += dt / (RM ? .6 : 1.0);
+    if (S.pan.t >= 1) { S.pan = null; setupLevel(S.nextLevel, true); }
+  }
+}
+function seenGuide() { try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch (_) { return false; } }
+function spawnAmbientRipple() {
+  for (let k = 0; k < 8; k++) {
+    const x = 20 + Math.random() * 350, y = 80 + Math.random() * 560;
+    if (dist(x, y, LC.x, LC.y) > LEAF_R + 30) { ring(x, y, 34 + Math.random() * 30, 4); return; }
+  }
+}
+/* ================= seasonal motion: one per level (ripples, rain, drifting leaves, snow, fireflies) ================= */
+// how much of a season is showing: 1 for the current level, cross-faded while the camera drifts on
+function themeW(i) {
+  if (S.pan) { const e = ease(clamp(S.pan.t, 0, 1)); return i === S.pan.from ? 1 - e : i === S.nextLevel ? e : 0; }
+  return i === S.level ? 1 : 0;
+}
+const shownThemes = () => S.pan ? [S.pan.from, S.nextLevel] : [S.level];
+const ACLK = THEMES.map(() => .5);
+let flakes = [], streaks = [];
+const offLeaf = (x, y, m) => dist(x, y, LC.x, LC.y) > LEAF_R + (m || 0);
+function spawnRain() {
+  for (let k = 0; k < 6; k++) {
+    const x = 8 + Math.random() * 374, y = 70 + Math.random() * 620;
+    if (offLeaf(x, y, 6)) { streaks.push({ th: S.pan ? S.nextLevel : S.level, x: x - 16, y: y - 70, tx: x, ty: y, u: 0 }); return; }
+  }
+}
+// two fallen leaves resting on the water, turning slowly where they float
+const FLOATERS = [{ x: 62, y: 126, a: .6, s: 1, c: ['#EBA160', '#C9653E'], ph: 0 }, { x: 352, y: 478, a: 2.4, s: .86, c: ['#F0CF72', '#D49A3A'], ph: 2.1 }];
+function floaterPos(f) { const T0 = RM ? 0 : t; return { x: f.x + Math.sin(T0 * 2 * Math.PI / 9 + f.ph) * 7, y: f.y + Math.cos(T0 * 2 * Math.PI / 11 + f.ph * 2) * 4, a: f.a + (RM ? 0 : Math.sin(T0 * 2 * Math.PI / 13 + f.ph) * .3) }; }
+// fireflies keep to the water around the leaf, away from the tag and the buttons
+const FIREFLIES = [{ x: 56, y: 200, ph: 0 }, { x: 34, y: 360, ph: 1.7 }, { x: 356, y: 452, ph: 3.1 }, { x: 168, y: 112, ph: 4.4 }];
+function updateAmbient(dt) {
+  flakes = flakes.filter(f => themeW(f.th) > 0 && f.life < 1);
+  if (RM) return;
+  for (const r of streaks) { r.u += dt / .14; if (r.u >= 1) ripples.push({ x: r.tx, y: r.ty, t0: t, dur: 1.1 + Math.random() * .5, maxR: 10 + Math.random() * 10, rain: true }); }
+  streaks = streaks.filter(r => r.u < 1 && themeW(r.th) > 0);
+  for (const f of flakes) {
+    if (!f.landed) {
+      f.y += f.vy * dt; f.x += Math.sin(t * 1.3 + f.ph) * 9 * dt;
+      if (f.y >= f.landY) { f.landed = true; if (offLeaf(f.x, f.y, 4)) ring(f.x, f.y, 12, 1.6); }
+    } else f.life += dt / .6;
+  }
+  for (const th of shownThemes()) {
+    const kind = THEMES[th].amb, w = themeW(th);
+    if ((ACLK[th] -= dt) > 0) continue;
+    if (kind === 'ripples') { ACLK[th] = 1.6 + Math.random() * 1.2; if (Math.random() < w) spawnAmbientRipple(); }
+    else if (kind === 'rain') { ACLK[th] = .07 + Math.random() * .13; if (Math.random() < w) spawnRain(); }
+    else if (kind === 'leaves') { ACLK[th] = 4 + Math.random() * 3; if (Math.random() < w) { const p = floaterPos(FLOATERS[Math.random() < .5 ? 0 : 1]); ring(p.x, p.y, 30, 3.4); } }
+    else if (kind === 'snow') {
+      ACLK[th] = 1.2 + Math.random() * 1.6;
+      if (flakes.length < 4 && Math.random() < w) flakes.push({ th, x: 30 + Math.random() * 330, y: 60, vy: 20 + Math.random() * 10, landY: 220 + Math.random() * 380, r: 1.8 + Math.random() * 1.4, ph: Math.random() * 6, life: 0, landed: false });
+    } else ACLK[th] = 1;
+  }
+}
+// things that sit on the water (under the lotus leaf)
+function drawWaterLife() {
+  for (const th of shownThemes()) {
+    const kind = THEMES[th].amb, w = themeW(th); if (w <= 0) continue;
+    if (kind === 'rain' && RM) {
+      // still image of the rain: a few rings frozen on the water
+      ctx.save(); ctx.globalAlpha = w; ctx.lineWidth = 1.1;
+      [[48, 140, 10], [342, 352, 12], [70, 600, 9], [300, 560, 8], [160, 210, 7]].forEach(([x, y, r]) => { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * .62, 0, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.restore();
+    }
+    if (kind === 'leaves') for (const f of FLOATERS) {
+      const p = floaterPos(f), L = 17 * f.s;
+      ctx.save(); ctx.globalAlpha = w; ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.fillStyle = 'rgba(84,92,60,.16)'; ctx.beginPath(); ctx.ellipse(3, 4, L, L * .45, 0, 0, Math.PI * 2); ctx.fill();
+      const g = ctx.createLinearGradient(-L, -L * .4, L, L * .4); g.addColorStop(0, f.c[0]); g.addColorStop(1, f.c[1]);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-L, 0);
+      ctx.bezierCurveTo(-L * .5, -L * .62, L * .5, -L * .5, L, 0); ctx.bezierCurveTo(L * .5, L * .5, -L * .5, L * .62, -L, 0); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,210,.45)'; ctx.beginPath(); ctx.ellipse(0, 0, L * .82, .9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = f.c[1]; ctx.beginPath(); ctx.ellipse(-L - 3, .5, 4, 1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+// things in the air (over the leaf, under the drops)
+function drawAirLife() {
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 1.2;
+  for (const r of streaks) {
+    const x = r.x + (r.tx - r.x) * r.u, y = r.y + (r.ty - r.y) * r.u;
+    ctx.strokeStyle = `rgba(255,255,255,${.45 * themeW(r.th)})`; ctx.beginPath(); ctx.moveTo(x - 3, y - 13); ctx.lineTo(x, y); ctx.stroke();
+  }
+  ctx.restore();
+  for (const f of flakes) {
+    const a = themeW(f.th) * (1 - f.life);
+    if (a <= 0) continue;
+    const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.4); g.addColorStop(0, `rgba(255,255,255,${.95 * a})`); g.addColorStop(.45, `rgba(255,255,255,${.7 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 2.4, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const th of shownThemes()) {
+    if (THEMES[th].amb !== 'fireflies') continue;
+    const w = themeW(th); if (w <= 0) continue;
+    for (const f of FIREFLIES) {
+      const x = f.x + (RM ? 0 : Math.sin(t * 2 * Math.PI / 7 + f.ph) * 16), y = f.y + (RM ? 0 : Math.sin(t * 2 * Math.PI / 9.5 + f.ph * 1.3) * 11);
+      const bl = RM ? .7 : Math.pow(clamp(.5 + .5 * Math.sin(t * 2 * Math.PI / 3.4 + f.ph * 2), 0, 1), 1.6), a = w * (.25 + .75 * bl);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 16); g.addColorStop(0, `rgba(236,248,150,${.5 * a})`); g.addColorStop(1, 'rgba(236,248,150,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(250,255,206,${a})`; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+// the matte overlay and the title follow the season (the title turns light on the night water)
+let decoKey = '';
+function syncSeasonChrome() {
+  let v = [0, 0, 0], night = 0;
+  for (const th of shownThemes()) { const w = themeW(th); THEMES[th].deco.forEach((d, i) => v[i] += d * w); if (THEMES[th].night) night += w; }
+  const key = v.map(n => n.toFixed(2)).join('|') + (night > .5);
+  if (key === decoKey) return; decoKey = key;
+  $('dLight').setAttribute('opacity', v[0].toFixed(2)); $('dLite').setAttribute('opacity', v[1].toFixed(2)); $('dDark').setAttribute('opacity', v[2].toFixed(2));
+  card.classList.toggle('night', night > .5);
+}
+function flowerPos() { return { x: BUD.x + sway() * 60, y: BUD.y }; }
+function stepWin(dt) {
+  const w = S.win; w.t += dt; const d = w.d, f = flowerPos();
+  if (RM) {
+    d.alpha = Math.max(0, 1 - w.t / .3);
+    S.bloom = clamp((w.t - .2) / .4, 0, 1);
+    if (!w.splashed && w.t > .2) { w.splashed = true; SFX.win(5); }
+    if (!w.shown && w.t > .7) { w.shown = true; drops = []; S.phase = 'won'; finishWinText(); }
+    return;
+  }
+  if (w.t < .65) {
+    const e = ease(w.t / .65), cx = (w.x0 + f.x) / 2, cy = Math.min(w.y0, f.y) - 70;
+    d.held = true; d.x = (1 - e) * (1 - e) * w.x0 + 2 * (1 - e) * e * cx + e * e * f.x; d.y = (1 - e) * (1 - e) * w.y0 + 2 * (1 - e) * e * cy + e * e * f.y;
+    d.ts = 1 - .55 * e; d.s = d.ts;
+  } else if (!w.splashed) {
+    w.splashed = true; drops = []; splash(f.x, f.y, 16, 110); const fb = THEMES[S.level].base || { x: BUD.bx, y: BUD.by }; ring(fb.x, fb.y, 46, 2.6); ring(fb.x, fb.y, 70, 3.4);
+    SFX.plink(); setTimeout(() => SFX.win(5), 120);
+  }
+  if (w.t >= .65) S.bloom = clamp(easeOutBack(clamp((w.t - .65) / .85, 0, 1)), 0, 1.08);
+  if (w.t > 1.3 && !w.petals) { w.petals = true; const FL = THEMES[S.level].flower; for (let i = 0; i < 6; i++) parts.push({ x: f.x + (Math.random() - .5) * 40, y: f.y, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 30, life: 0, max: 1.6, r: FL.round ? 4.5 : 6, kind: 'petal', c: FL.petal, round: !!FL.round, rot: Math.random() * 6, vr: (Math.random() - .5) * 3 }); }
+  if (!w.shown && w.t > 1.6) { w.shown = true; S.phase = 'won'; finishWinText(); }
+}
+
+/* ================= drawing ================= */
+function drawRipples() {
+  ctx.save(); ctx.lineWidth = 1.4;
+  for (const r of ripples) {
+    const u = (t - r.t0) / r.dur, a = (1 - u) * .5;
+    if (r.rain) {
+      // a raindrop: a bright point, then one small ring
+      const rr = r.maxR * Math.sqrt(u) + 1; ctx.lineWidth = 1.3; ctx.strokeStyle = `rgba(255,255,255,${(1 - u) * .75})`;
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, rr, rr * .62, 0, 0, Math.PI * 2); ctx.stroke();
+      if (u < .18) { ctx.fillStyle = `rgba(255,255,255,${.8 * (1 - u / .18)})`; ctx.beginPath(); ctx.arc(r.x, r.y, 1.4, 0, Math.PI * 2); ctx.fill(); }
+      ctx.lineWidth = 1.4; continue;
+    }
+    ctx.strokeStyle = `rgba(255,255,255,${a})`;
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, r.maxR * u + 2, (r.maxR * u + 2) * .62, 0, 0, Math.PI * 2); ctx.stroke();
+    if (u > .25) { ctx.strokeStyle = `rgba(255,255,255,${a * .5})`; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.maxR * (u - .25) + 2, (r.maxR * (u - .25) + 2) * .62, 0, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function petal(x, y, a, len, wid, c0, c1) {
+  const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+  const g = ctx.createLinearGradient(x, y, ex, ey); g.addColorStop(0, c0); g.addColorStop(1, c1);
+  ctx.fillStyle = g;
+  const nx = -Math.sin(a) * wid, ny = Math.cos(a) * wid;
+  ctx.beginPath(); ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x + nx + Math.cos(a) * len * .35, y + ny + Math.sin(a) * len * .35, x + nx * .9 + Math.cos(a) * len * .85, y + ny * .9 + Math.sin(a) * len * .85, ex, ey);
+  ctx.bezierCurveTo(x - nx * .9 + Math.cos(a) * len * .85, y - ny * .9 + Math.sin(a) * len * .85, x - nx + Math.cos(a) * len * .35, y - ny + Math.sin(a) * len * .35, x, y);
+  ctx.fill();
+}
+const mix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
+// a plum branch reaching over the pond from the right bank, with two small buds of its own
+function drawBranch(ox, fx, fy) {
+  const x0 = W + 18 + ox, y0 = 268, cx = 354 + ox, cy = 238, x1 = fx + 6, y1 = fy + 16;
+  const at = u => ({ x: (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, y: (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1 });
+  ctx.lineCap = 'round';
+  const seg = (dx, dy, col, wf) => { for (let i = 0; i < 12; i++) { const p = at(i / 12), q = at((i + 1) / 12); ctx.strokeStyle = col; ctx.lineWidth = wf(i / 12); ctx.beginPath(); ctx.moveTo(p.x + dx, p.y + dy); ctx.lineTo(q.x + dx, q.y + dy); ctx.stroke(); } };
+  seg(8, 12, 'rgba(52,76,92,.12)', u => 7 - 3 * u);
+  const tw1 = at(.3), tw2 = at(.62);
+  const twig = (p, ex, ey, w, br) => {
+    ctx.strokeStyle = '#7A5E50'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo((p.x + ex) / 2 + 4, (p.y + ey) / 2, ex, ey); ctx.stroke();
+    const g = ctx.createRadialGradient(ex - br * .35, ey - br * .4, .5, ex, ey, br); g.addColorStop(0, '#F3B5C5'); g.addColorStop(1, '#C65E7C');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, br, 0, Math.PI * 2); ctx.fill();
+  };
+  twig(tw1, tw1.x + 12, tw1.y - 34, 2.6, 4.6);
+  twig(tw2, tw2.x - 4, tw2.y + 18, 2.2, 3.6);
+  seg(0, 0, '#7A5E50', u => 7 - 3.2 * u);
+  seg(-1.2, -1.6, 'rgba(255,255,255,.2)', () => 1.3);
+  return at(.5);
+}
+function drawLotus(F, fx, fy, b) {
+  const order = [], k = Math.min(1, b);
+  for (let i = 0; i < F.outer; i++) { const af = -Math.PI / 2 + (i / F.outer) * Math.PI * 2 + .2, ac = -Math.PI / 2 + ((i % 3) - 1) * .22; order.push({ a: ac + (af - ac) * k + (b > 1 ? (af + Math.PI / 2) * (b - 1) * .2 : 0), len: F.len[0] + F.len[1] * b, wid: F.wid[0] + F.wid[1] * b, inn: false }); }
+  for (let i = 0; i < F.inner; i++) { const af = -Math.PI / 2 + (i / F.inner) * Math.PI * 2 + .55, ac = -Math.PI / 2 + ((i % 3) - 1) * .12; order.push({ a: ac + (af - ac) * k, len: F.inLen[0] + F.inLen[1] * b, wid: F.inWid[0] + F.inWid[1] * b, inn: true }); }
+  order.sort((p, q) => (p.inn - q.inn) || (Math.sin(p.a) - Math.sin(q.a)));
+  const cy = fy + 12 - 10 * k;
+  const fs = 1.15 + .2 * k;
+  // the night lily gives off a little light of its own as it opens
+  if (F.glow && b > 0) { const r = 64 * k, g = ctx.createRadialGradient(fx, cy, 2, fx, cy, r + 1); g.addColorStop(0, `rgba(255,250,224,${.42 * k})`); g.addColorStop(1, 'rgba(255,250,224,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, cy, r + 1, 0, Math.PI * 2); ctx.fill(); }
+  for (const p of order) petal(fx, cy, p.a, p.len * fs * (p.inn ? .9 : 1), p.wid * fs, p.inn ? F.inn[0] : F.out[0], p.inn ? F.inn[1] : F.out[1]);
+  if (b > .3) {
+    const u = Math.min(1, (b - .3) / .7);
+    if (F.heart === 'pod') {
+      // a late lotus shows its seed pod: a flat green-gold cup dotted with seeds
+      const pr = 13 * u, g = ctx.createRadialGradient(fx - 3, cy - 3, 1, fx, cy, pr);
+      g.addColorStop(0, '#E6DE92'); g.addColorStop(1, '#A9A24E'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, cy, pr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(112,108,44,.75)';
+      [[0, 0], [0, -1], [.95, -.31], [.59, .81], [-.59, .81], [-.95, -.31]].forEach(([dx, dy], i) => { const d = i ? pr * .58 : 0; ctx.beginPath(); ctx.arc(fx + dx * d, cy + dy * d, 1.9 * u, 0, Math.PI * 2); ctx.fill(); });
+    } else if (F.heart === 'stamen') {
+      // the lily's heart: a ring of golden stamens round a pale centre
+      const pr = 9 * u;
+      ctx.fillStyle = '#F2D772';
+      for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ctx.beginPath(); ctx.arc(fx + Math.cos(a) * pr, cy + Math.sin(a) * pr * .9, 2.1 * u, 0, Math.PI * 2); ctx.fill(); }
+      const g = ctx.createRadialGradient(fx - 1, cy - 1, .5, fx, cy, pr * .7); g.addColorStop(0, '#FFF8D8'); g.addColorStop(1, '#EFD98A');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, cy, pr * .7, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const pr = 10 * u;
+      const g = ctx.createRadialGradient(fx - 2, cy - 2, 1, fx, cy, pr); g.addColorStop(0, '#F4E9A6'); g.addColorStop(1, '#C9C26A');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, cy, pr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+// plum blossom: five round petals packed into a red bud, opening flat and pale
+function drawPlum(F, fx, fy, b) {
+  const k = Math.min(1, b), over = b > 1 ? (b - 1) * 2 : 0, cy = fy + 4;
+  const d = (5 + 13 * k) * (1 + over * .2), pr = 11 + 6.5 * k;
+  const ps = [];
+  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + .3 + i / 5 * Math.PI * 2; ps.push({ a, x: fx + Math.cos(a) * d, y: cy + Math.sin(a) * d * .94 }); }
+  ps.sort((p, q) => p.y - q.y);
+  const c0 = mix(F.bud[0], F.open[0], k), c1 = mix(F.bud[1], F.open[1], k);
+  for (const p of ps) {
+    const g = ctx.createRadialGradient(fx - 2, cy - 2, 1, fx, cy, d + pr);
+    g.addColorStop(0, c0); g.addColorStop(1, c1);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.x, p.y, pr, pr * .94, p.a, 0, Math.PI * 2); ctx.fill();
+  }
+  if (k > .35) {
+    const u = (k - .35) / .65;
+    ctx.fillStyle = `rgba(190,84,112,${.55 * u})`; ctx.beginPath(); ctx.arc(fx, cy, 5 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(206,150,74,${.75 * u})`; ctx.lineWidth = 1; ctx.fillStyle = '#F0C64C';
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2 + .2, l = (11 + (i % 3) * 2.5) * u, ex = fx + Math.cos(a) * l, ey = cy + Math.sin(a) * l;
+      ctx.beginPath(); ctx.moveTo(fx + Math.cos(a) * 3, cy + Math.sin(a) * 3); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ex, ey, 1.7 * u, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+function drawBud(lv, ox, bloom, tagDone, near, alpha, shakeT) {
+  const th = THEMES[lv], F = th.flower;
+  const sw = sway(); let lean = near && !RM ? -.12 : 0;
+  if (shakeT > 0 && !RM) { const u = t - shakeT; if (u < .6) lean += Math.sin(u * 22) * .1 * (1 - u / .6); }
+  const fx = BUD.x + ox + (sw + lean) * 60, fy = BUD.y + Math.abs(lean) * 8, bx = BUD.bx + ox, by = BUD.by;
+  ctx.save(); ctx.globalAlpha = alpha;
+  let ax, ay;
+  if (th.branch) { const a = drawBranch(ox, fx, fy); ax = a.x; ay = a.y; }
+  else {
+    // stem shadow on water + stem
+    ctx.strokeStyle = th.night ? 'rgba(8,20,26,.22)' : 'rgba(52,96,84,.12)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bx + 6, by + 4); ctx.quadraticCurveTo(bx + 14, (by + fy) / 2 + 10, fx + 12, fy + 26); ctx.stroke();
+    ctx.strokeStyle = th.stem; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + 4, (by + fy) / 2, fx, fy + 18); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(bx - 1.5, by - 4); ctx.quadraticCurveTo(bx + 2, (by + fy) / 2, fx - 1.5, fy + 20); ctx.stroke();
+    ax = (bx + fx) / 2 + 2; ay = (by + fy) / 2 - 18;
+  }
+  // tag on a string
+  const tx = TAG.x + ox + sw * 30 + lean * 30, ty = TAG.y, rot = sw * .6 + lean * .5;
+  ctx.strokeStyle = th.night ? 'rgba(214,222,226,.55)' : 'rgba(91,96,114,.5)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + tx) / 2, ay - 6, tx + 14, ty - TAG.h / 2 + 2); ctx.stroke();
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(rot);
+  ctx.fillStyle = th.night ? 'rgba(6,16,22,.3)' : 'rgba(52,96,84,.14)'; ctx.beginPath(); ctx.roundRect(-TAG.w / 2 + 3, -TAG.h / 2 + 5, TAG.w, TAG.h, 9); ctx.fill();
+  if (tagDone) ctx.fillStyle = '#20232E';
+  else { const g = ctx.createLinearGradient(0, -TAG.h / 2, 0, TAG.h / 2); g.addColorStop(0, '#F1E8D2'); g.addColorStop(1, '#E3D6B8'); ctx.fillStyle = g; }
+  ctx.beginPath(); ctx.roundRect(-TAG.w / 2, -TAG.h / 2, TAG.w, TAG.h, 9); ctx.fill();
+  if (near) { ctx.strokeStyle = '#F08A24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-TAG.w / 2 - 4, -TAG.h / 2 - 4, TAG.w + 8, TAG.h + 8, 12); ctx.stroke(); }
+  ctx.fillStyle = tagDone ? '#fff' : '#20232E'; ctx.font = `800 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(LEVELS[lv].target), 0, 1);
+  ctx.restore();
+  // flower: closed petals point up; blooming swings them out around the heart
+  const b = clamp(bloom, 0, 1.08);
+  ctx.fillStyle = th.night ? 'rgba(8,20,26,.24)' : 'rgba(52,96,84,.12)'; ctx.beginPath(); ctx.ellipse(fx + 8, fy + 14, 18 + 20 * b, 10 + 12 * b, 0, 0, Math.PI * 2); ctx.fill();
+  if (F.kind === 'plum') drawPlum(F, fx, fy, b); else drawLotus(F, fx, fy, b);
+  ctx.restore();
+}
+function drawLeaf(lv, ox, alpha, scale) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  const by = bob();
+  ctx.translate(LC.x + ox, LC.y + by); ctx.scale(scale, scale);
+  ctx.drawImage(LEAFS[lv], -LEAF_SZ / 2, -LEAF_SZ / 2, LEAF_SZ, LEAF_SZ);
+  ctx.restore();
+}
+function drawSlots(b, active, a) {
+  const by = bob();
+  for (let k = 0; k < 4; k++) {
+    const s = slotPos(b, k), ok = calc(a ? a.v : 1, b.v, OPS[k]) != null, on = k === active;
+    const r = SLOT_R * (ok ? 1 : .82) * (on ? 1.12 : 1);
+    const x = s.x, y = s.y + by + (ok ? 0 : 2);
+    ctx.save(); ctx.globalAlpha = ok ? 1 : .42;
+    const g = ctx.createRadialGradient(x - 3, y - 3, 2, x, y, r + 2);
+    const SL = THEMES[S.level].slot; g.addColorStop(0, SL.hollow[0]); g.addColorStop(.8, SL.hollow[1]); g.addColorStop(1, SL.hollow[2]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    if (on) { ctx.strokeStyle = '#F08A24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = on ? SL.on : SL.text; ctx.font = `800 ${on ? 19 : 17}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(OPS[k], x, y + 1);
+    ctx.restore();
+  }
+}
+function drawDrop(d) {
+  if (d.wait > 0) return;
+  const by = d.held ? 0 : bob();
+  let sq = 0;
+  if (!RM) { const u = t - d.wobT; if (u < .9) sq += d.wobA * Math.exp(-u * 5) * Math.sin(u * 26); sq += .012 * Math.sin(t * Math.PI * 2 / 3.2 + d.ph); }
+  const r = d.r * d.s * (1 + .05 * d.lift), x = d.x, y = d.y + by, L = d.lift;
+  ctx.save(); ctx.globalAlpha = d.alpha;
+  // shadow and the bright spot light makes passing through the water
+  const sx = x + 3 + 7 * L, sy = y + 5 + 11 * L;
+  const sg = ctx.createRadialGradient(sx, sy, r * .2, sx, sy, r * 1.05);
+  sg.addColorStop(0, `rgba(36,70,44,${.30 - .1 * L})`); sg.addColorStop(1, 'rgba(36,70,44,0)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.05, r * .85, 0, 0, Math.PI * 2); ctx.fill();
+  const cg = ctx.createRadialGradient(x + r * .32, y + r * .42, 1, x + r * .32, y + r * .42, r * .5);
+  cg.addColorStop(0, `rgba(255,255,236,${.55 - .25 * L})`); cg.addColorStop(1, 'rgba(255,255,236,0)');
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x + r * .32, y + r * .42, r * .5, 0, Math.PI * 2); ctx.fill();
+  // body
+  ctx.translate(x, y); ctx.scale(1 + sq, 1 - sq);
+  const hx = RM ? 0 : Math.sin(t * Math.PI * 2 / 3.6 + d.ph) * r * .04;
+  const g = ctx.createRadialGradient(r * .18, r * .28, r * .05, 0, 0, r);
+  g.addColorStop(0, 'rgba(246,253,250,.97)'); g.addColorStop(.5, 'rgba(214,240,234,.95)'); g.addColorStop(.86, 'rgba(146,199,190,.96)'); g.addColorStop(1, 'rgba(104,160,152,.96)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  const ig = ctx.createRadialGradient(r * .2, r * .55, 1, r * .2, r * .55, r * .55);
+  ig.addColorStop(0, 'rgba(255,255,255,.55)'); ig.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(-r * .38 + hx, -r * .42); ctx.rotate(-.6);
+  const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * .3); hg.addColorStop(0, 'rgba(255,255,255,.95)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(0, 0, r * .3, r * .18, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(r * .42 + hx, -r * .1, r * .055, 0, Math.PI * 2); ctx.fill();
+  const txt = String(d.v), fs = r * (txt.length > 2 ? .62 : txt.length > 1 ? .78 : .9);
+  ctx.fillStyle = '#20232E'; ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, 0, fs * .05);
+  ctx.restore();
+}
+function orangeRing(x, y, r, pulse) {
+  ctx.save(); ctx.strokeStyle = '#F08A24'; ctx.lineWidth = 3; ctx.globalAlpha = pulse;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+function drawLabel(b, text, ok) {
+  ctx.save(); ctx.font = `700 15px ${FONT}`;
+  const w = ctx.measureText(text).width + 22, x = b.hx, y = b.hy + bob() - b.r - RING_GAP - SLOT_R - 22;
+  ctx.fillStyle = 'rgba(52,96,84,.14)'; ctx.beginPath(); ctx.roundRect(x - w / 2 + 2, y - 13 + 3, w, 26, 13); ctx.fill();
+  ctx.fillStyle = 'rgba(246,243,232,.94)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 13, w, 26, 13); ctx.fill();
+  ctx.fillStyle = ok ? '#20232E' : '#5B6072'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 1);
+  ctx.restore();
+}
+function drawParts() {
+  for (const p of parts) {
+    const u = p.life / p.max;
+    ctx.save(); ctx.globalAlpha = 1 - u;
+    if (p.kind === 'petal') {
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c || '#EFA9C0'; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * (p.round ? .82 : .5), 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const r = p.r * (1 - u * .5), g = ctx.createRadialGradient(p.x - r * .3, p.y - r * .3, 0, p.x, p.y, r);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, 'rgba(160,210,200,.9)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+function draw() {
+  // water: the season cross-fades while the camera drifts to the next bud
+  if (S.pan) { const e = ease(clamp(S.pan.t, 0, 1)); ctx.drawImage(BGS[S.pan.from], 0, 0, W, H); ctx.globalAlpha = e; ctx.drawImage(BGS[S.nextLevel], 0, 0, W, H); ctx.globalAlpha = 1; }
+  else ctx.drawImage(BGS[S.level], 0, 0, W, H);
+  syncSeasonChrome();
+  drawRipples();
+  drawWaterLife();
+  if (S.pan) {
+    const u = clamp(S.pan.t, 0, 1), e = ease(u);
+    const A = S.pan.from, B = S.nextLevel;
+    if (RM) { drawBud(A, 0, 1, true, false, 1 - e, -9); drawLeaf(A, 0, 1 - e, 1); drawBud(B, 0, 0, false, false, e, -9); drawLeaf(B, 0, e, 1); }
+    else { drawBud(A, -W * e, 1, true, false, 1, -9); drawLeaf(A, -W * e, 1, 1); drawBud(B, W * (1 - e), 0, false, false, 1, -9); drawLeaf(B, W * (1 - e), 1, 1); }
+  } else {
+    const intro = Math.min(1, (t - S.bootT) / .5);
+    drawBud(S.level, 0, S.bloom, S.tagDone, S.near, RM ? 1 : clamp((t - S.bootT - .15) / .4, 0, 1), S.shake);
+    drawLeaf(S.level, 0, RM ? 1 : clamp(intro, 0, 1), RM ? 1 : .96 + .04 * ease(clamp(intro, 0, 1)));
+  }
+  drawAirLife();
+  // signs around the drop you're joining into
+  const held = drops.find(d => d.held && S.phase === 'play');
+  let label = null;
+  if (held && P.cand && drops.includes(P.cand)) {
+    drawSlots(P.cand, P.sector, held);
+    if (P.sector >= 0) { const r = calc(held.v, P.cand.v, OPS[P.sector]); label = [P.cand, `${held.v} ${OPS[P.sector]} ${P.cand.v} = ${r == null ? '?' : r}`, r != null]; }
+  } else if (S.choose && drops.includes(S.choose.b)) drawSlots(S.choose.b, -1, S.choose.a);
+  const order = drops.filter(d => !d.held).sort((a, b) => a.hy - b.hy);
+  order.forEach(drawDrop);
+  const pulse = RM ? 1 : .65 + .35 * Math.sin(t * Math.PI * 2 / 1.1);
+  if (S.sel && drops.includes(S.sel) && !S.sel.held) orangeRing(S.sel.x, S.sel.y + bob(), S.sel.r * 1.05 + 6, 1);
+  if (S.hint && drops.includes(S.hint.a) && drops.includes(S.hint.b)) {
+    const { a, b, k } = S.hint; orangeRing(a.x, a.y + bob(), a.r + 7, pulse); orangeRing(b.x, b.y + bob(), b.r + 7, pulse);
+    const s = slotPos(b, k); orangeRing(s.x, s.y + bob(), SLOT_R + 2, pulse);
+    ctx.save(); ctx.fillStyle = '#F08A24'; ctx.font = `800 17px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = pulse; ctx.fillText(OPS[k], s.x, s.y + bob() + 1); ctx.restore();
+  }
+  drops.filter(d => d.held).forEach(drawDrop);
+  if (label) drawLabel(...label);
+  drawParts();
+}
+
+/* ================= loop ================= */
+function frame(now) {
+  const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now;
+  update(dt); draw(); drawGuide();
+  raf = requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+  else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+});
+
+/* ================= boot ================= */
+S.bootT = .2;
+buildSeasons();
+setupLevel(0, true, .55);
+if (RM) drops.forEach(d => { d.wait = 0; d.alpha = 1; });
+(document.fonts && document.fonts.load ? document.fonts.load(`800 20px Manrope`).catch(() => {}) : Promise.resolve()).finally(() => {
+  last = performance.now(); raf = requestAnimationFrame(frame);
+});
+
+// read-only peek for automated checks
+window.__dew = { get S() { return S; }, get drops() { return drops; }, get history() { return history; }, G, LEVELS, nextMove, solvable, slotPos, OPS };
+</script>
+<!-- top bar v2.0 §7.8: Hint / Reset as icons; after a win they give way to Next round in the top-right -->
+<style>
+.tb-ico{display:inline-grid!important;place-items:center;padding:0!important;border-radius:999px!important;color:#20232E!important;line-height:0!important}
+.tb-ico svg{display:block}
+.tb-next{white-space:nowrap;animation:tbIn .25s ease both}
+@keyframes tbIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.tb-gone{display:none!important}
+.tb-away{visibility:hidden!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){.tb-next{animation:none}}
+</style>
+<script>
+(() => {
+  const q = s => s.split(',').map(x => document.querySelector(x.trim())).find(Boolean);
+  const hint = q('#b-hint,#bHint'), reset = q('#b-reset,#bReset'), rules = q('#b-rules,#bRules');
+  if (!hint || !reset || !rules) return;
+  const SVG = {
+    hint: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.7-6.4L3 8"/><path d="M3 3v5h5"/></svg>'
+  };
+  [[hint, 'Hint'], [reset, 'Reset']].forEach(([b, name]) => {
+    b.innerHTML = SVG[name.toLowerCase()]; b.setAttribute('aria-label', name); b.title = name; b.classList.add('tb-ico');
+  });
+  const size = () => { const h = Math.max(40, Math.round(rules.getBoundingClientRect().height) || 40);
+    [hint, reset].forEach(b => { b.style.width = h + 'px'; b.style.height = h + 'px'; b.style.minWidth = h + 'px'; }); };
+  size(); addEventListener('resize', size); if (document.fonts) document.fonts.ready.then(size);
+
+  // where the game shows its own "Next round"
+  const srcs = ['#b-next', '#bNext', '#act'].map(s => document.querySelector(s)).filter(Boolean);
+  // this round's own action buttons, hidden once the round is won (§7.8)
+  const acts = ['#b-stamp', '#run', '#bUndo', '#bBack', '#act'].map(s => document.querySelector(s)).filter(Boolean);
+  const top = document.createElement('button');
+  top.type = 'button'; top.className = rules.className + ' tb-next tb-gone'; top.style.height = '';
+  reset.parentNode.insertBefore(top, reset.nextSibling);
+  const isNext = el => !el.hidden && (el.classList.contains('tb-gone') || getComputedStyle(el).display !== 'none') && /^(Next round|Play again)$/.test(el.textContent.trim());
+  let cur = null;
+  const sync = () => {
+    const src = srcs.find(isNext) || null;
+    if (src === cur && (!src || top.textContent === src.textContent.trim())) return;
+    cur = src;
+    if (src) {
+      const cs = getComputedStyle(src);
+      top.textContent = src.textContent.trim();
+      top.style.background = cs.backgroundColor; top.style.color = cs.color; top.style.fontWeight = '800';
+      srcs.forEach(s => s.classList.add('tb-gone')); acts.forEach(a => a.classList.add('tb-away'));
+      hint.classList.add('tb-gone'); reset.classList.add('tb-gone');
+      top.classList.remove('tb-gone');
+    } else {
+      top.classList.add('tb-gone');
+      srcs.forEach(s => s.classList.remove('tb-gone')); acts.forEach(a => a.classList.remove('tb-away'));
+      hint.classList.remove('tb-gone'); reset.classList.remove('tb-gone');
+    }
+  };
+  top.addEventListener('click', () => { if (cur) cur.click(); setTimeout(sync, 30); });
+  new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'disabled'] });
+  setInterval(sync, 250); sync();
+})();
+</script>
+</body>
+</html>

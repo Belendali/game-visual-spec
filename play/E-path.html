@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thread Hoop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#20232E;--soft:#5B6072;--near:#F08A24;--done:#2F5FD0;--warn:#E5484D;--warn-bg:#FBE3E1;
+  --theme:#4650A0;--theme-d:#323A7C}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{display:flex;align-items:center;justify-content:center;background:#E6E0D6;
+  font-family:Manrope,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+.card{position:relative;flex:none;width:390px;height:702px;overflow:hidden;border-radius:28px;background:#E9D8BF;
+  box-shadow:0 30px 60px -30px rgba(32,35,46,.35);user-select:none;-webkit-user-select:none;transform-origin:center}
+canvas{position:absolute;left:0;top:0;width:390px;height:702px;display:block}
+#fg{touch-action:none;cursor:pointer}
+.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* top bar */
+.top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px 0 20px;pointer-events:none}
+.ttl{display:flex;flex-direction:column;gap:3px}
+.ttl b{font-weight:800;font-size:17px;letter-spacing:-.01em;line-height:1}
+.ttl span{font-weight:700;font-size:12px;color:var(--soft);line-height:1}
+.gb{display:flex;gap:6px;pointer-events:auto}
+.btn{position:relative;height:34px;padding:0 12px;border:0;border-radius:14px;background:#fff;color:var(--ink);
+  font:700 13px/1 Manrope,system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 2px 0 rgba(32,35,46,.07),0 6px 12px -6px rgba(32,35,46,.22);
+  transition:transform .16s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+.btn::after{content:"";position:absolute;left:-3px;right:-3px;top:-5px;bottom:-5px}
+.btn:active{transform:scale(.94)}
+.btn.pri{background:var(--theme);color:#fff;box-shadow:0 3px 0 var(--theme-d),0 10px 18px -10px rgba(50,58,124,.7)}
+.btn[disabled]{opacity:.42;pointer-events:none}
+.btn[hidden],.ib[hidden]{display:none}
+.gb .btn{height:44px;padding:0 14px;font-size:14px}
+.gb .btn::after{display:none}
+.ib{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 2px 0 rgba(32,35,46,.07),0 6px 12px -6px rgba(32,35,46,.22);transition:transform .16s cubic-bezier(.3,1.7,.5,1)}
+.ib:active{transform:scale(.92)}
+.gb .btn.pri.in{animation:fadein .35s ease-out both}
+@keyframes fadein{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
+/* this round's actions: y 580-626 */
+.acts{position:absolute;left:20px;right:20px;top:580px;height:46px;display:flex;justify-content:center;gap:10px;pointer-events:none}
+.acts .btn{height:46px;padding:0 24px;font-size:15px;pointer-events:auto}
+@keyframes pop{from{transform:translateY(8px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+
+/* the one-line sentence: same pill in every game */
+.say{position:absolute;left:20px;right:20px;top:640px;height:32px;display:flex;justify-content:center;pointer-events:none}
+.say span{display:flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;
+  background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 4px 10px -4px rgba(32,35,46,.16);
+  font:500 13.5px/1 Manrope,system-ui,sans-serif;color:var(--ink);white-space:nowrap;transition:opacity .16s}
+.say span.fade{opacity:0}
+
+/* guide */
+.guide{position:absolute;inset:0;pointer-events:none}
+.guide[hidden]{display:none}
+.guide svg{position:absolute;inset:0;width:100%;height:100%}
+.gdot{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 6px rgba(255,255,255,.35),0 4px 10px rgba(32,35,46,.3)}
+.gnext{position:absolute;top:587px;left:50%;height:32px;padding:0 18px;margin-left:-38px;border:0;border-radius:999px;
+  background:var(--theme);color:#fff;font:700 14px/1 Manrope,system-ui,sans-serif;cursor:pointer;pointer-events:auto;
+  box-shadow:0 3px 0 var(--theme-d),0 8px 14px -8px rgba(50,58,124,.7);animation:sway 1.8s ease-in-out infinite}
+.gnext::after{content:"";position:absolute;left:-4px;right:-4px;top:-7px;bottom:-7px}
+.gnext[hidden]{display:none}
+@keyframes sway{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+
+/* rules sheet */
+.sheet{position:absolute;inset:0;background:rgba(32,35,46,.28);display:flex;align-items:center;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{width:310px;background:#FBF7F0;border-radius:22px;padding:22px 22px 18px;box-shadow:0 24px 40px -20px rgba(32,35,46,.45);
+  animation:pop .3s cubic-bezier(.3,1.5,.5,1) both}
+.panel h2{font-weight:800;font-size:19px;margin-bottom:8px}
+.panel p{font-weight:500;font-size:14px;line-height:1.45;color:var(--ink);margin-bottom:10px}
+.panel ol{padding-left:20px;margin-bottom:16px}
+.panel li{font-weight:500;font-size:13.5px;line-height:1.45;color:var(--soft);margin-bottom:4px}
+.panel .row{display:flex;gap:8px;justify-content:flex-end}
+.panel .btn{height:44px;padding:0 16px;font-size:14px}
+
+@media (prefers-reduced-motion:reduce){
+  .gnext{animation:none}.panel,.gb .btn.pri.in{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <canvas id="bg"></canvas>
+  <!-- matte grain + soft top-left light (frost recipe from the old samples, grain = table colour one step darker) -->
+  <svg class="deco" viewBox="0 0 390 702" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="fr-light" cx="30%" cy="12%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fr-shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#C6A780" stop-opacity="0"/><stop offset="1" stop-color="#C6A780" stop-opacity=".28"/></linearGradient>
+      <filter id="fr-dark" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.776  0 0 0 0 0.655  0 0 0 0 0.502  2.6 0 0 0 -1.15"/><feGaussianBlur stdDeviation=".25"/></filter>
+      <filter id="fr-lite" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 2.4 0 0 -1.1"/><feGaussianBlur stdDeviation=".25"/></filter>
+    </defs>
+    <g class="frost">
+      <rect x="-60" y="-60" width="510" height="822" fill="url(#fr-light)"/>
+      <rect x="-60" y="-60" width="510" height="822" fill="url(#fr-shade)"/>
+      <rect x="-60" y="-60" width="510" height="822" filter="url(#fr-dark)" opacity=".5"/>
+      <rect x="-60" y="-60" width="510" height="822" filter="url(#fr-lite)" opacity="0.6"/>
+    </g>
+  </svg>
+  <canvas id="fg" aria-label="Embroidery hoop. Drag from a bead to its twin to sew a thread."></canvas>
+
+  <div class="top">
+    <div class="ttl"><b>Thread Hoop</b><span id="lvl">Hoop 1/5</span></div>
+    <div class="gb">
+      <button class="btn" id="rulesBtn">Rules</button>
+      <button class="ib" id="hintBtn" aria-label="Hint" title="Hint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+      <button class="ib" id="resetBtn" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.7-6.4L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="btn pri" id="nextBtn" hidden>Next round</button>
+    </div>
+  </div>
+
+  <div class="acts">
+    <button class="btn" id="undoBtn" disabled>Take back</button>
+  </div>
+
+  <div class="say"><span id="sayT">Join each bead pair; stitch every hole</span></div>
+
+  <div class="guide" id="guide" hidden>
+    <svg viewBox="0 0 390 702" aria-hidden="true"><path id="dimPath" fill="rgba(32,35,46,.28)" fill-rule="evenodd"/></svg>
+    <div class="gdot" id="gdot"></div>
+    <button class="gnext" id="gnext" hidden>Next</button>
+  </div>
+
+  <div class="sheet" id="rules" hidden>
+    <div class="panel" role="dialog" aria-label="Rules">
+      <h2>Thread Hoop</h2>
+      <p id="rulesGoal"></p>
+      <ol id="rulesSteps"></ol>
+      <div class="row">
+        <button class="btn" id="howBtn">Show me how</button>
+        <button class="btn pri" id="okBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   LEVEL DATA
+   Each hoop is an N x N weave clipped by the round hoop: a cell is cloth
+   if all four of its corners sit inside radius Rc (in cell units).
+   ends[k] = [a, b] cell indices (row * N + col) of the two beads of thread k.
+   Every level is checked at load by the exhaustive solver below:
+   exactly one way to join all pairs and cover every cell.
+   ===================================================================== */
+const LEVELS = [
+  { N:4, Rc:2.9,  ends:[[15,6],[3,14],[13,0]],
+    fabric:'#F4EEE2', light:0.0 },                                   // cream linen, morning
+  { N:5, Rc:3.6,  ends:[[20,6],[15,18],[3,12]],
+    fabric:'#E8EEE1', light:0.2 },                                   // pale sage
+  { N:6, Rc:3.7,  ends:[[6,15],[31,14],[29,11],[20,4]],
+    fabric:'#F5E7E1', light:0.45 },                                  // blush
+  { N:7, Rc:4.0,  ends:[[2,34],[14,16],[22,32],[24,26],[36,46]],
+    fabric:'#E5EBEF', light:0.7 },                                   // pale sky
+  { N:7, Rc:4.35, ends:[[1,37],[43,23],[15,25],[46,3],[11,2]],
+    fabric:'#F0E5D2', light:1.0 },                                   // oat, late afternoon
+];
+// thread colours: the four group colours + one extra (rose) for 5-thread hoops
+const THREADS = [
+  { name:'gold',  c:'#E2A62C' },
+  { name:'coral', c:'#E0705A' },
+  { name:'plum',  c:'#8D5BA6' },
+  { name:'teal',  c:'#2E8C82' },
+  { name:'rose',  c:'#C95F8C' },
+];
+const GUIDE = {
+  goal: 'Join each bead pair; stitch every hole',
+  steps: [
+    { to:'firstThread', kind:'do',   say:k=>`Drag the ${THREADS[k].name} bead to its twin` },
+    { to:'drawnThread', kind:'next', say:()=>'Drag back along a thread to unpick it' },
+    { to:'cloth',       kind:'next', say:()=>'Stitch every hole; threads never cross' },
+  ],
+};
+const RULES_GOAL = 'Sew each pair of beads together with its own thread. Threads can’t cross, and every hole in the cloth needs a stitch.';
+
+/* ===================================================================== */
+const W = 390, H = 702, CX = 195, CY = 322, RIN = 160, RING = 13;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const card = $('card'), bgC = $('bg'), fgC = $('fg');
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+[bgC, fgC].forEach(c => { c.width = W * DPR; c.height = H * DPR; });
+const bx = bgC.getContext('2d'), fx = fgC.getContext('2d');
+bx.setTransform(DPR,0,0,DPR,0,0); fx.setTransform(DPR,0,0,DPR,0,0);
+
+function fitCard(){ const s = Math.min(1, innerWidth / 400, innerHeight / 712); card.style.transform = s < 1 ? `scale(${s})` : ''; }
+addEventListener('resize', fitCard); fitCard();
+
+/* ---------- colour helpers ---------- */
+function hex2rgb(h){ const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function mix(h, m, t){ const a = hex2rgb(h), b = typeof m === 'string' ? hex2rgb(m) : m;
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; }
+const lighten = (h, t) => mix(h, [255,255,255], t), darken = (h, t) => mix(h, [40,28,20], t);
+function rgba(h, a){ const c = hex2rgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+
+/* ---------- springs + tweens ---------- */
+const spr = x => ({ x, v:0, t:x });
+function stepSpr(s, dt, k = 420, d = 22){ const a = k * (s.t - s.x) - d * s.v; s.v += a * dt; s.x += s.v * dt; }
+const tweens = [];
+function tween(d, fn, ease = e => e, done){ const tw = { t:0, d, fn, ease, done }; tweens.push(tw); return tw; }
+const easeIn = e => e * e * e, easeOut = e => 1 - Math.pow(1 - e, 3);
+
+/* =====================================================================
+   SOUND: wood kit copied from the old samples (SFX), thread sounds added beside it
+   ===================================================================== */
+const SFX = (()=>{
+  let ac, out, noise;
+  function ctx(){
+    if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+      out=ac.createGain(); out.gain.value=.7; out.connect(ac.destination);
+      const n=Math.floor(ac.sampleRate*.04); noise=ac.createBuffer(1,n,ac.sampleRate); const d=noise.getChannelData(0);
+      for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4); }
+    if(ac.state==='suspended') ac.resume();
+    return ac;
+  }
+  function knock(t,f,vol,dec){
+    const c=ac, bp=c.createBiquadFilter(), ng=c.createGain(), src=c.createBufferSource();
+    bp.type='bandpass'; bp.frequency.value=f*2.4; bp.Q.value=3; ng.gain.value=vol*.8;
+    src.buffer=noise; src.connect(bp).connect(ng).connect(out); src.start(t);
+    [[1,1],[2.76,.28]].forEach(([m,a])=>{ const o=c.createOscillator(), g=c.createGain();
+      o.frequency.setValueAtTime(f*m*1.04,t); o.frequency.exponentialRampToValueAtTime(f*m,t+.015);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*a,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+dec*(m>1?.5:1));
+      o.connect(g).connect(out); o.start(t); o.stop(t+dec+.03); });
+  }
+  function bar(t,f,vol,dec=.4){
+    [[1,1],[3.93,.14]].forEach(([m,a])=>{ const o=ac.createOscillator(), g=ac.createGain();
+      o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*a,t+.004);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dec*(m>1?.3:1)); o.connect(g).connect(out); o.start(t); o.stop(t+dec+.05); });
+  }
+  // thread sound: a very short, airy pull (high band-passed noise)
+  function pull(t,f,vol){
+    const c=ac, bp=c.createBiquadFilter(), g=c.createGain(), src=c.createBufferSource();
+    bp.type='bandpass'; bp.frequency.value=f; bp.Q.value=1.6;
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    src.buffer=noise; src.connect(bp).connect(g).connect(out); src.start(t);
+  }
+  const play=fn=>{ if(!ctx()) return; fn(ac.currentTime+.01); };
+  const semi=(f,n)=>f*Math.pow(2,n/12), STEP=[0,2,4,7,9,12,14,16,19];
+  return {
+    raw:fn=>play(t=>fn(t,knock,bar,semi,STEP)),
+    tap:()=>play(t=>knock(t,1500,.18,.035)),
+    pick:()=>play(t=>knock(t,1180,.3,.045)),
+    place:()=>play(t=>knock(t,880,.42,.06)),
+    release:()=>play(t=>{ knock(t,760,.3,.05); knock(t+.06,600,.24,.05); }),
+    hint:()=>play(t=>{ bar(t,1046,.12,.3); bar(t+.09,1318,.12,.35); }),
+    nope:()=>play(t=>knock(t,300,.4,.1)),
+    wrong:()=>play(t=>{ knock(t,330,.45,.12); knock(t+.11,250,.4,.14); }),
+    correct:n=>play(t=>{ for(let i=0;i<n;i++) knock(t+i*.07,semi(880,STEP[i]),.38,.06); bar(t+n*.07,semi(523,12),.14,.5); }),
+    win:n=>play(t=>{ for(let i=0;i<n;i++) knock(t+i*.07,semi(784,STEP[i%STEP.length]),.32,.06);
+      const e=t+n*.07+.05; [0,4,7,12].forEach((k,j)=>bar(e+j*.09,semi(523,k),.16,.7)); }),
+    // --- thread sounds ---
+    stitch:n=>play(t=>{ knock(t,semi(1250,(n%7)),.07,.025); pull(t,3200+(n%5)*240,.05); }),   // one per hole passed
+    unstitch:()=>play(t=>{ knock(t,980,.06,.025); pull(t,2400,.04); }),
+    snip:()=>play(t=>{ pull(t,5200,.14); knock(t,2300,.1,.02); pull(t+.05,4600,.12); knock(t+.05,2000,.09,.02); }),
+  };
+})();
+
+/* =====================================================================
+   GRID + SOLVER
+   ===================================================================== */
+function makeMask(N, Rc){
+  const m = [], c = N / 2;
+  for(let r = 0; r < N; r++) for(let q = 0; q < N; q++){
+    const ex = Math.max(Math.abs(q - c), Math.abs(q + 1 - c)), ey = Math.max(Math.abs(r - c), Math.abs(r + 1 - c));
+    m.push(Math.hypot(ex, ey) <= Rc + 1e-9 ? 1 : 0);
+  }
+  return m;
+}
+function neighbours(N, mask){
+  const NB = [];
+  for(let i = 0; i < N * N; i++){
+    const o = []; if(mask[i]){ const r = (i / N) | 0, q = i % N;
+      if(r > 0 && mask[i - N]) o.push(i - N); if(r < N - 1 && mask[i + N]) o.push(i + N);
+      if(q > 0 && mask[i - 1]) o.push(i - 1); if(q < N - 1 && mask[i + 1]) o.push(i + 1); }
+    NB.push(o);
+  }
+  return NB;
+}
+/* Exhaustive search: threads are sewn one after another, cell by cell.
+   Pruning only removes states that can't be finished (no false cuts):
+   - an empty cell needs two open sides (empty or a live thread end),
+   - every unfinished thread must still reach its twin through empty cloth,
+   - every pocket of empty cloth must be reachable by some unfinished thread from both of its ends.
+   Returns the number of solutions (stops at `limit`) and the first one. */
+function solve(N, mask, ends, limit = 2){
+  const K = ends.length, NB = neighbours(N, mask), own = new Int8Array(N * N).fill(-1);
+  ends.forEach(([a, b], k) => { own[a] = k; own[b] = k; });
+  let count = 0, first = null; const sol = [], cur = [];
+  function ok(k, head){
+    const term = new Int8Array(N * N).fill(-1), live = [];
+    for(let j = k; j < K; j++){ const h = j === k ? head : ends[j][0], t = ends[j][1]; live.push([h, t]); term[h] = j; term[t] = j; }
+    for(let i = 0; i < N * N; i++){ if(!mask[i] || own[i] !== -1) continue;
+      let c = 0; for(const n of NB[i]) if(own[n] === -1 || term[n] >= 0) c++; if(c < 2) return false; }
+    const comp = new Int32Array(N * N).fill(-1); let nc = 0;
+    for(let i = 0; i < N * N; i++){ if(!mask[i] || own[i] !== -1 || comp[i] >= 0) continue;
+      const st = [i]; comp[i] = nc; while(st.length){ const x = st.pop(); for(const n of NB[x]) if(own[n] === -1 && comp[n] < 0){ comp[n] = nc; st.push(n); } } nc++; }
+    const fed = new Uint8Array(nc);
+    for(const [h, t] of live){
+      const hc = new Set(); let conn = false;
+      for(const n of NB[h]){ if(n === t) conn = true; if(own[n] === -1) hc.add(comp[n]); }
+      for(const n of NB[t]) if(own[n] === -1 && hc.has(comp[n])){ conn = true; fed[comp[n]] = 1; }
+      if(!conn) return false;
+    }
+    for(let c = 0; c < nc; c++) if(!fed[c]) return false;
+    return true;
+  }
+  function rec(k, head){
+    const t = ends[k][1];
+    for(const n of NB[head]){
+      if(count >= limit) return;
+      if(n === t){
+        cur.push(n); sol[k] = cur.slice(); const saved = cur.splice(0);
+        if(k + 1 === K){ let full = true; for(let i = 0; i < N * N; i++) if(mask[i] && own[i] === -1){ full = false; break; }
+          if(full){ count++; if(!first) first = sol.map(p => p.slice()); } }
+        else if(ok(k + 1, ends[k + 1][0])){ cur.push(ends[k + 1][0]); rec(k + 1, ends[k + 1][0]); cur.length = 0; }
+        cur.push(...saved); cur.pop(); continue;
+      }
+      if(own[n] !== -1) continue;
+      own[n] = k; cur.push(n);
+      if(ok(k, n)) rec(k, n);
+      cur.pop(); own[n] = -1;
+    }
+  }
+  cur.push(ends[0][0]);
+  if(ok(0, ends[0][0])) rec(0, ends[0][0]);
+  return { count, first };
+}
+
+/* =====================================================================
+   LEVEL STATE
+   ===================================================================== */
+let G = null;                // current hoop
+let mode = 'enter';          // enter | play | win | trans
+let levelIdx = 0;
+let hoop = { x:0, y:0, a:1, lift:0 };
+let lightCur = 0;
+let drag = null, held = -1, hint = null, showBare = false;
+let ripples = [], fluff = [], motes = [];
+let win = null;
+
+function loadLevel(i){
+  levelIdx = i; const L = LEVELS[i];
+  const N = L.N, mask = makeMask(N, L.Rc), K = L.ends.length;
+  let far = 0; const c = N / 2;
+  for(let j = 0; j < N * N; j++) if(mask[j]){ const r = (j / N) | 0, q = j % N;
+    far = Math.max(far, Math.hypot(Math.max(Math.abs(q - c), Math.abs(q + 1 - c)), Math.max(Math.abs(r - c), Math.abs(r + 1 - c)))); }
+  const s = Math.min(56, Math.floor((RIN - 6) / far));
+  const endOwner = new Int8Array(N * N).fill(-1);
+  L.ends.forEach(([a, b], k) => { endOwner[a] = k; endOwner[b] = k; });
+  const res = solve(N, mask, L.ends, 2);
+  if(res.count !== 1) console.error(`Hoop ${i + 1}: expected exactly one solution, found ${res.count}`);
+  const active = mask.reduce((a, v) => a + v, 0);
+  G = { i, L, N, K, mask, NB:neighbours(N, mask), s, gx0:CX - N * s / 2, gy0:CY - N * s / 2, endOwner,
+        sol:res.first, solCount:res.count, holes:active - 2 * K,
+        paths:Array.from({ length:K }, () => []), hist:[], beads:[], fabricPat:makeWeave(L.fabric) };
+  L.ends.forEach(([a, b], k) => [a, b].forEach(cell => {
+    const p = cc(cell); const d = Math.hypot(p.x - CX, p.y - CY);
+    G.beads.push({ cell, k, sc:spr(0), hop:spr(0), wob:spr(0), bloom:spr(0), bloomA:0, delay:.28 + d / 520 + Math.random() * .08, born:false });
+  }));
+  drag = null; held = -1; hint = null; showBare = false; ripples = []; fluff = []; win = null;
+  $('lvl').textContent = `Hoop ${i + 1}/${LEVELS.length}`;
+  $('nextBtn').hidden = true; $('undoBtn').hidden = false; $('hintBtn').hidden = false; $('resetBtn').hidden = false; updateUndo();
+}
+
+const cc = i => ({ x:G.gx0 + (i % G.N + .5) * G.s, y:G.gy0 + (((i / G.N) | 0) + .5) * G.s });
+const adj = (a, b) => { const N = G.N; return (Math.abs(a - b) === N) || (Math.abs(a - b) === 1 && ((a / N) | 0) === ((b / N) | 0)); };
+const complete = (k, p = G.paths[k]) => p.length > 1 && G.endOwner[p[0]] === k && G.endOwner[p[p.length - 1]] === k && p[0] !== p[p.length - 1];
+function stitchedHoles(paths){ let n = 0; const seen = new Set();
+  paths.forEach(p => p.forEach(c => { if(G.endOwner[c] < 0 && !seen.has(c)){ seen.add(c); n++; } })); return n; }
+const joinedCount = paths => paths.reduce((a, p, k) => a + (complete(k, p) ? 1 : 0), 0);
+const isSolved = paths => joinedCount(paths) === G.K && stitchedHoles(paths) === G.holes;
+
+/* =====================================================================
+   SAY (bottom sentence)
+   ===================================================================== */
+let sayTimer = 0, sayLock = 0, sayPending = null;
+function say(text, instant){ const el = $('sayT'); const now = sayPending ?? el.textContent; if(now === text) return;
+  clearTimeout(sayTimer);
+  if(instant || RM){ sayPending = null; el.textContent = text; el.classList.remove('fade'); return; }
+  sayPending = text; el.classList.add('fade');
+  sayTimer = setTimeout(() => { el.textContent = text; el.classList.remove('fade'); sayPending = null; }, 110); }
+function progressText(paths = G.paths){
+  return `Threads ${joinedCount(paths)}/${G.K} · ${stitchedHoles(paths)}/${G.holes} holes stitched`;
+}
+function sayProgress(paths){ if(performance.now() < sayLock) return; if(guide.on) return;
+  const cur = sayPending ?? $('sayT').textContent; say(progressText(paths), cur.startsWith('Threads')); }
+function sayFor(text, ms){ say(text); sayLock = performance.now() + ms; setTimeout(() => { if(mode === 'play' && !drag && !guide.on && performance.now() >= sayLock) say(progressText()); }, ms + 20); }
+
+/* =====================================================================
+   INPUT: drag a thread from a bead; drag back to unpick; tap mode as backup
+   ===================================================================== */
+function toLocal(e){
+  const r = fgC.getBoundingClientRect();
+  return { x:(e.clientX - r.left) * W / r.width - hoop.x, y:(e.clientY - r.top) * H / r.height - hoop.y };
+}
+function cellAt(p, current = -1){
+  const fxp = (p.x - G.gx0) / G.s, fyp = (p.y - G.gy0) / G.s, q = Math.floor(fxp), r = Math.floor(fyp);
+  if(q < 0 || r < 0 || q >= G.N || r >= G.N) return -1;
+  const i = r * G.N + q; if(!G.mask[i]) return -1;
+  // a little hysteresis so the thread doesn't flicker on a cell border
+  if(current >= 0 && i !== current){ const ex = Math.min(fxp - q, q + 1 - fxp), ey = Math.min(fyp - r, r + 1 - fyp); if(Math.min(ex, ey) < .12) return current; }
+  return i;
+}
+const ownerOf = (cell, paths = G.paths) => { for(let k = 0; k < paths.length; k++) if(paths[k].includes(cell)) return k; return -1; };
+const copyPaths = p => p.map(a => a.slice());
+
+function beginStroke(k, startPaths){
+  G.hist.push(copyPaths(G.paths));
+  G.paths = startPaths;
+  drag = { k, snap:copyPaths(G.paths), disp:null, ghost:[], moved:false, finger:null, dir:{x:1,y:0}, wasComplete:complete(k), nopeAt:0, cutSaid:false };
+  recomputeDisplaced();
+  hint = null; showBare = false;
+}
+function recomputeDisplaced(){
+  const k = drag.k, mine = new Set(G.paths[k]);
+  drag.disp = []; drag.ghost = [];
+  drag.snap.forEach((S, j) => {
+    if(j === k){ drag.disp[j] = G.paths[k]; drag.ghost[j] = []; return; }
+    let cut = S.findIndex(c => mine.has(c));
+    drag.disp[j] = cut < 0 ? S : S.slice(0, cut);
+    drag.ghost[j] = cut < 0 ? [] : S.slice(Math.max(0, cut - 1));
+  });
+}
+// one grid step for the active thread; returns true if the thread changed
+function stepTo(n){
+  const k = drag.k, p = G.paths[k], head = p[p.length - 1];
+  if(n === head) return false;
+  if(p.length >= 2 && n === p[p.length - 2]){ p.pop(); SFX.unstitch(); afterStep(); return true; }   // back along own thread = unpick
+  const idx = p.indexOf(n);
+  if(idx >= 0){ p.length = idx + 1; SFX.unstitch(); afterStep(); return true; }
+  if(!adj(head, n) || !G.mask[n]) return false;
+  if(complete(k)) return false;
+  const eo = G.endOwner[n];
+  if(eo >= 0 && eo !== k){                                 // someone else's bead: blocked
+    const now = performance.now();
+    if(now - drag.nopeAt > 500){ drag.nopeAt = now; SFX.nope(); sayFor('Another bead blocks the way', 1400);
+      const b = G.beads.find(b => b.cell === n); if(b && !RM) b.wob.v = 160; }
+    return false;
+  }
+  const crossed = drag.disp.some((d, j) => j !== k && d.includes(n));
+  p.push(n);
+  if(crossed){ SFX.snip(); if(!drag.cutSaid){ drag.cutSaid = true; sayFor('Back up and the cut thread comes back', 1800); } }
+  else SFX.stitch(p.length);
+  afterStep();
+  if(complete(k)) onJoined(k);
+  return true;
+}
+function afterStep(){ recomputeDisplaced(); drag.moved = true;
+  if(drag.cutSaid && drag.ghost.every(g => !g.length)){ drag.cutSaid = false; sayLock = 0; }   // backed off: the cut thread is whole again
+  sayProgress(drag.disp); }
+function onJoined(k){
+  const n = Math.min(4, 2 + Math.floor(G.paths[k].length / 4));
+  SFX.correct(n);
+  G.beads.filter(b => b.k === k).forEach((b, j) => { if(!RM) b.hop.v = -150 - j * 20; });
+  if(!RM) glints.push({ k, t:0 });
+}
+function walkToward(target){
+  let guard = 0;
+  while(guard++ < 14){
+    const p = G.paths[drag.k], head = p[p.length - 1];
+    if(head === target) break;
+    if(p.includes(target)){ stepTo(target); break; }
+    const N = G.N, hr = (head / N) | 0, hq = head % N, tr = (target / N) | 0, tq = target % N;
+    const dr = tr - hr, dq = tq - hq, cand = [];
+    const h = dq ? head + Math.sign(dq) : -1, v = dr ? head + Math.sign(dr) * N : -1;
+    if(Math.abs(dq) > Math.abs(dr) || (Math.abs(dq) === Math.abs(dr) && drag.dir.x !== 0)) cand.push(h, v); else cand.push(v, h);
+    // prefer the axis the finger moved along most; try the other one before giving up
+    if(!cand.some(n => n >= 0 && stepTo(n))) break;
+  }
+}
+function commitStroke(){
+  const changed = JSON.stringify(drag.disp) !== JSON.stringify(G.hist[G.hist.length - 1]);
+  G.paths = drag.disp.map(a => a.slice());
+  if(!changed) G.hist.pop();
+  drag = null; updateUndo();
+}
+function afterCommit(){
+  if(guide.on){ guide.check(); }
+  if(isSolved(G.paths)){ startWin(); return; }
+  if(joinedCount(G.paths) === G.K){
+    showBare = true; SFX.wrong();
+    const bare = G.holes - stitchedHoles(G.paths);
+    sayFor(`All joined · ${bare} hole${bare > 1 ? 's' : ''} still bare`, 2600);
+    return;
+  }
+  sayProgress();
+}
+
+fgC.addEventListener('pointerdown', e => {
+  if(mode !== 'play' || drag) return;
+  const p = toLocal(e), cell = cellAt(p);
+  try{ fgC.setPointerCapture(e.pointerId); }catch(_){}
+  if(cell < 0){ held = -1; return; }
+  // tap mode (backup for dragging): a thread is held after a tap; tap a hole in line with its end to sew straight there
+  if(held >= 0){
+    const pth = G.paths[held], head = pth[pth.length - 1], eo = G.endOwner[cell];
+    const inLine = head !== undefined && (((head / G.N) | 0) === ((cell / G.N) | 0) || head % G.N === cell % G.N);
+    if(inLine && !pth.includes(cell) && !complete(held) && (eo < 0 || eo === held)){
+      beginStroke(held, copyPaths(G.paths)); drag.tap = true;
+      walkToward(cell);
+      const k = drag.k; commitStroke();
+      if(complete(k)) held = -1;
+      SFX.place(); afterCommit(); return;
+    }
+  }
+  const eo = G.endOwner[cell], po = ownerOf(cell);
+  let k = -1, start;
+  if(eo >= 0){ k = eo; start = copyPaths(G.paths); start[k] = [cell]; }          // press a bead: start that thread fresh
+  else if(po >= 0){ k = po; start = copyPaths(G.paths); start[k] = start[k].slice(0, start[k].indexOf(cell) + 1); }  // press a thread: carry on from there
+  if(k < 0){ held = -1; SFX.tap(); if(!RM) ripples.push({ x:cc(cell).x, y:cc(cell).y, t:0 }); return; }
+  held = -1;
+  beginStroke(k, start);
+  drag.finger = p; drag.downCell = cell; drag.downPathsChanged = JSON.stringify(start) !== JSON.stringify(G.hist[G.hist.length - 1]);
+  const b = G.beads.find(b => b.cell === cell); if(b && !RM){ b.sc.v = -4; }
+  SFX.pick();
+  sayProgress(drag.disp);
+});
+fgC.addEventListener('pointermove', e => {
+  if(!drag || drag.tap) return;
+  const p = toLocal(e); drag.finger = p;
+  const pth = G.paths[drag.k], head = pth[pth.length - 1], hc = cc(head);
+  const dx = p.x - hc.x, dy = p.y - hc.y; if(Math.hypot(dx, dy) > 3) drag.dir = Math.abs(dx) > Math.abs(dy) ? { x:Math.sign(dx), y:0 } : { x:0, y:Math.sign(dy) };
+  const target = cellAt(p, head);
+  if(target >= 0 && target !== head) walkToward(target);
+});
+function endDrag(){
+  if(!drag || drag.tap) return;
+  const k = drag.k, moved = drag.moved, cell = drag.downCell;
+  commitStroke();
+  if(!moved){
+    // a tap: pick this thread up (tap-mode). Tapping its bead again keeps it held.
+    held = k;
+    SFX.tap();
+    sayFor(`Tap a hole in line to sew the ${THREADS[k].name}`, 2200);
+    return;
+  }
+  SFX.place();
+  const b = G.beads.find(b => b.cell === G.paths[k][G.paths[k].length - 1]); if(b && !RM) b.sc.v = -2.5;
+  afterCommit();
+}
+fgC.addEventListener('pointerup', endDrag);
+fgC.addEventListener('pointercancel', endDrag);
+
+/* ---------- buttons ---------- */
+function updateUndo(){ $('undoBtn').disabled = !(G && G.hist.length && mode === 'play'); }
+$('undoBtn').onclick = () => {
+  if(mode !== 'play' || !G.hist.length) return;
+  SFX.release(); G.paths = G.hist.pop(); held = -1; hint = null; showBare = false; updateUndo(); sayProgress();
+};
+$('resetBtn').onclick = () => {
+  SFX.tap(); if(guide.on) guide.end(false);
+  if(mode !== 'play') return;
+  if(G.paths.some(p => p.length)) { G.hist.push(copyPaths(G.paths)); }
+  G.paths = G.paths.map(() => []); held = -1; hint = null; showBare = false; updateUndo();
+  sayFor('Cloth cleared · the beads stay put', 1400);
+};
+$('hintBtn').onclick = () => {
+  SFX.hint(); if(guide.on) guide.end(false);
+  if(mode !== 'play') return;
+  const h = nextHint(); if(!h) return;
+  hint = { ...h, t:0 };
+  sayFor(h.text, 3200);
+};
+$('nextBtn').onclick = () => { SFX.tap(); nextRound(); };
+$('rulesBtn').onclick = () => { SFX.tap(); $('rules').hidden = false; };
+$('okBtn').onclick = () => { SFX.tap(); $('rules').hidden = true; };
+$('howBtn').onclick = () => { SFX.tap(); $('rules').hidden = true; if(mode === 'play') guide.start(); };
+$('rulesGoal').textContent = RULES_GOAL;
+$('rulesSteps').innerHTML = ['Drag from a bead to its twin to sew a thread.', 'Drag back along a thread to unpick it.', 'Every hole needs a stitch; threads never cross.']
+  .map(t => `<li>${t}</li>`).join('');
+
+/* hint = the solver's thread for the first colour that isn't sewn the solver's way */
+function nextHint(){
+  for(let k = 0; k < G.K; k++){
+    const sol = G.sol[k], p = G.paths[k], rev = sol.slice().reverse();
+    const same = a => a.length === p.length && a.every((c, i) => c === p[i]);
+    if(same(sol) || same(rev)) continue;
+    const prefix = a => p.length > 0 && p.every((c, i) => c === a[i]);
+    const name = THREADS[k].name;
+    let path = sol, text = `Sew the ${name} thread like this`;
+    if(prefix(sol) && p.length > 1) text = `Finish the ${name} thread this way`;
+    else if(prefix(rev) && p.length > 1){ path = rev; text = `Finish the ${name} thread this way`; }
+    else if(p.length > 1) text = `Re-sew the ${name} thread this way`;
+    return { k, path, text };
+  }
+  return null;
+}
+
+/* =====================================================================
+   GUIDE (first open of hoop 1; Rules > Show me how replays it)
+   ===================================================================== */
+const guide = {
+  on:false, i:0, k:0, pts:[], t:0, hole:null,
+  start(){ if(mode !== 'play') return; this.on = true; this.i = 0; this.show(); },
+  show(){
+    const st = GUIDE.steps[this.i]; if(!st){ this.end(true); return; }
+    this.t = 0;
+    if(st.to === 'firstThread'){
+      this.k = Math.max(0, G.paths.findIndex((p, k) => !complete(k)));
+      if(G.paths.every((p, k) => complete(k))){ this.i++; return this.show(); }
+      this.pts = G.sol[this.k].map(cc);
+    } else if(st.to === 'drawnThread'){
+      const p = complete(this.k) ? G.paths[this.k] : G.sol[this.k];
+      this.pts = p.slice().reverse().map(cc);
+    } else {
+      const bare = G.mask.map((m, i) => i).filter(i => G.mask[i] && G.endOwner[i] < 0 && ownerOf(i) < 0);
+      const dist = i => Math.hypot(cc(i).x - CX, cc(i).y - CY);
+      this.pts = [bare.length ? cc(bare.reduce((a, b) => dist(a) < dist(b) ? a : b)) : { x:CX, y:CY }];
+    }
+    // hole around the thing to act on
+    if(st.to === 'cloth'){ this.hole = { x:CX - RIN - 8, y:CY - RIN - 8, w:2 * RIN + 16, h:2 * RIN + 16, r:RIN + 8 }; }
+    else { const xs = this.pts.map(p => p.x), ys = this.pts.map(p => p.y), pad = G.s * .62;
+      this.hole = { x:Math.min(...xs) - pad, y:Math.min(...ys) - pad, w:Math.max(...xs) - Math.min(...xs) + 2 * pad, h:Math.max(...ys) - Math.min(...ys) + 2 * pad, r:18 }; }
+    const h = this.hole, ox = hoop.x, oy = hoop.y;
+    const rr = (x, y, w, hh, r) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${hh - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${-(w - 2 * r)}a${r},${r} 0 0 1 ${-r},${-r}v${-(hh - 2 * r)}a${r},${r} 0 0 1 ${r},${-r}z`;
+    $('dimPath').setAttribute('d', `M0,0H${W}V${H}H0Z ` + rr(h.x + ox, h.y + oy, h.w, h.h, Math.min(h.r, h.w / 2, h.h / 2)));
+    $('guide').hidden = false;
+    $('gnext').hidden = st.kind !== 'next';
+    $('undoBtn').style.visibility = st.kind === 'next' ? 'hidden' : '';
+    say(st.say(this.k));
+  },
+  check(){ const st = GUIDE.steps[this.i]; if(st && st.kind === 'do' && complete(this.k)){ this.i++; setTimeout(() => this.on && this.show(), 450); } },
+  next(){ SFX.tap(); this.i++; this.show(); },
+  end(done){
+    this.on = false; $('guide').hidden = true; $('undoBtn').style.visibility = '';
+    try{ localStorage.setItem('thread-hoop-guided', '1'); }catch(_){}
+    if(done && mode === 'play') say(progressText());
+  },
+  tick(dt){
+    if(!this.on) return; this.t += dt;
+    const pts = this.pts, dot = $('gdot');
+    let p = pts[0];
+    if(pts.length > 1){
+      const travel = Math.max(1.1, pts.length * .22), cyc = travel + .7, u = (this.t % cyc);
+      if(RM){ p = u < cyc / 2 ? pts[0] : pts[pts.length - 1]; }
+      else { const e = Math.min(1, u / travel) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(e)), f = e - i;
+        p = { x:pts[i].x + (pts[i + 1].x - pts[i].x) * f, y:pts[i].y + (pts[i + 1].y - pts[i].y) * f }; }
+    }
+    const sc = RM ? 1 : 1 + .14 * Math.sin(this.t * 6);
+    dot.style.transform = `translate(${p.x + hoop.x}px,${p.y + hoop.y}px) scale(${sc})`;
+  },
+};
+$('gnext').onclick = () => guide.next();
+
+/* =====================================================================
+   WIN + TRANSITIONS
+   ===================================================================== */
+let glints = [];
+function startWin(){
+  mode = 'win'; held = -1; hint = null; showBare = false; updateUndo(); if(guide.on) guide.end(false);
+  $('undoBtn').hidden = true;
+  win = { t:0, shown:false };
+  SFX.win(6);
+  say('The last stitch goes in…');
+  // flowers bloom from the middle outwards
+  const order = G.beads.slice().sort((a, b) => { const pa = cc(a.cell), pb = cc(b.cell); return Math.hypot(pa.x - CX, pa.y - CY) - Math.hypot(pb.x - CX, pb.y - CY); });
+  order.forEach((b, j) => b.bloomAt = .55 + j * .07);
+}
+function tickWin(dt){
+  win.t += dt;
+  G.beads.forEach(b => {
+    if(win.t >= b.bloomAt && b.bloom.t !== 1){
+      b.bloom.t = 1; if(RM) b.bloom.x = 1;
+      if(!RM){ const p = cc(b.cell); for(let i = 0; i < 5 && fluff.length < 120; i++){ const a = Math.random() * 6.28, v = 30 + Math.random() * 50;
+        fluff.push({ x:p.x, y:p.y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 20, life:0, max:.7 + Math.random() * .4, c:THREADS[b.k].c, rot:Math.random() * 6.28 }); } }
+    }
+    b.bloomA = Math.min(1, b.bloomA + dt * (b.bloom.t ? 4 : 0));
+  });
+  hoop.lift = Math.min(1, hoop.lift + dt * 2);
+  if(win.t > 1.75 && !win.shown){
+    win.shown = true;
+    const last = levelIdx === LEVELS.length - 1;
+    say(last ? 'All five hoops are finished' : `Hoop ${levelIdx + 1} done · every hole stitched`);
+    // Hint and Reset step aside; Next round takes their place in the top-right
+    $('hintBtn').hidden = true; $('resetBtn').hidden = true;
+    const nb = $('nextBtn'); nb.textContent = last ? 'Play again' : 'Next round'; nb.hidden = false;
+    nb.classList.remove('in'); void nb.offsetWidth; nb.classList.add('in');
+  }
+}
+function nextRound(){
+  if(mode !== 'win') return;
+  mode = 'trans'; $('nextBtn').hidden = true;
+  const nextI = (levelIdx + 1) % LEVELS.length;
+  if(RM){ hoop.a = 1; tween(.25, e => hoop.a = 1 - e, x => x, () => { loadLevel(nextI); hoop.lift = 0; G.beads.forEach(b => { b.sc.x = b.sc.t = 1; b.born = true; });
+    tween(.3, e => hoop.a = e, x => x, () => { mode = 'play'; updateUndo(); say(progressText()); }); }); return; }
+  // the finished hoop is set aside to the left; a fresh one slides in from the right
+  tween(.5, e => { hoop.x = -440 * e; hoop.y = -6 * e; }, easeIn, () => {
+    loadLevel(nextI); hoop.lift = 0; hoop.x = 440; hoop.y = 0; say(progressText());
+    const sx = spr(440); sx.t = 0;
+    const slide = { t:0, d:.75, fn:(e, dt) => { stepSpr(sx, dt, 150, 21); hoop.x = sx.x; }, ease:x => x,
+      done:() => { hoop.x = 0; mode = 'play'; updateUndo(); say(progressText()); } };
+    tweens.push(slide);
+    G.beads.forEach(b => b.delay += .35);
+    enterT = 0;
+  });
+}
+let enterT = 0;
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+// woven cloth texture
+function makeWeave(fabric){
+  const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d');
+  x.fillStyle = fabric; x.fillRect(0, 0, 8, 8);
+  x.fillStyle = darken(fabric, .045); for(let i = 0; i < 8; i += 2){ x.fillRect(i, 0, 1, 8); }
+  x.fillStyle = lighten(fabric, .35); for(let j = 0; j < 8; j += 2){ x.fillRect(0, j, 8, 1); }
+  return fx.createPattern(c, 'repeat');
+}
+
+// table: planks, grain and sewing things lying about (drawn once)
+const table = document.createElement('canvas'); table.width = W * DPR; table.height = H * DPR;
+(function drawTable(){
+  const t = table.getContext('2d'); t.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = t.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#F4E9D8'); g.addColorStop(1, '#E9D6BA');
+  t.fillStyle = g; t.fillRect(0, 0, W, H);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for(let y = -20, i = 0; y < H; y += 124, i++){
+    t.fillStyle = i % 2 ? 'rgba(255,248,236,.16)' : 'rgba(170,130,90,.05)'; t.fillRect(0, y, W, 124);
+    for(let l = 0; l < 11; l++){ const yy = y + 8 + rnd() * 108, a = 1 + rnd() * 2.5, ph = rnd() * 6, fq = .006 + rnd() * .01;
+      t.beginPath(); for(let x = -5; x <= W + 5; x += 6) t.lineTo(x, yy + Math.sin(x * fq + ph) * a);
+      t.strokeStyle = `rgba(150,108,66,${.04 + rnd() * .06})`; t.lineWidth = .8 + rnd(); t.stroke(); }
+    t.fillStyle = 'rgba(140,100,60,.16)'; t.fillRect(0, y + 123, W, 1.2);
+    t.fillStyle = 'rgba(255,255,255,.3)'; t.fillRect(0, y + 124.2, W, 1);
+  }
+  const shadow = (x, y, rx, ry, a = .16) => { const sg = t.createRadialGradient(x, y, 0, x, y, rx); sg.addColorStop(0, `rgba(90,60,30,${a})`); sg.addColorStop(1, 'rgba(90,60,30,0)');
+    t.save(); t.translate(x, y); t.scale(1, ry / rx); t.translate(-x, -y); t.fillStyle = sg; t.beginPath(); t.arc(x, y, rx, 0, 7); t.fill(); t.restore(); };
+  // spools (seen from above), muted so they stay in the back
+  [[50, 104, 21, '#9DB7AE'], [96, 92, 16, '#D9A9A0'], [132, 112, 13, '#C9B486']].forEach(([x, y, r, c]) => {
+    shadow(x + 3, y + 5, r * 1.25, r * 1.1, .14);
+    t.fillStyle = '#E6CFAA'; t.beginPath(); t.arc(x, y, r, 0, 7); t.fill();
+    t.fillStyle = c; t.beginPath(); t.arc(x, y, r * .78, 0, 7); t.fill();
+    t.strokeStyle = 'rgba(255,255,255,.25)'; t.lineWidth = .8; for(let k = .42; k < .78; k += .09){ t.beginPath(); t.arc(x, y, r * k, 0, 7); t.stroke(); }
+    t.fillStyle = '#D8BD93'; t.beginPath(); t.arc(x, y, r * .3, 0, 7); t.fill();
+    t.fillStyle = 'rgba(120,90,60,.45)'; t.beginPath(); t.arc(x, y, r * .12, 0, 7); t.fill();
+  });
+  // pin cushion
+  shadow(343, 112, 30, 24, .15);
+  const pg = t.createRadialGradient(334, 98, 2, 340, 106, 26); pg.addColorStop(0, '#E9B5A6'); pg.addColorStop(1, '#C98E80');
+  t.fillStyle = pg; t.beginPath(); t.arc(340, 106, 23, 0, 7); t.fill();
+  t.strokeStyle = 'rgba(150,90,80,.25)'; t.lineWidth = 1; for(let a = 0; a < 6; a++){ t.beginPath(); t.moveTo(340, 106); t.lineTo(340 + Math.cos(a * 1.05) * 23, 106 + Math.sin(a * 1.05) * 23); t.stroke(); }
+  [[328, 96, '#E8D7A8'], [350, 100, '#B9C7DA'], [342, 118, '#D6C1DF']].forEach(([x, y, c]) => { t.strokeStyle = 'rgba(170,170,175,.8)'; t.lineWidth = 1;
+    t.beginPath(); t.moveTo(x, y); t.lineTo(x - 9, y - 6); t.stroke(); t.fillStyle = c; t.beginPath(); t.arc(x, y, 3, 0, 7); t.fill(); });
+  // scissors, bottom left
+  t.save(); t.translate(64, 540); t.rotate(-.55);
+  shadow(4, 6, 46, 16, .12);
+  t.fillStyle = '#C9CCD3'; t.beginPath(); t.moveTo(4, -3); t.lineTo(52, -1); t.lineTo(4, 4); t.fill();
+  t.fillStyle = '#B4B8C1'; t.beginPath(); t.moveTo(4, 3); t.lineTo(50, 3); t.lineTo(4, -2); t.fill();
+  t.lineWidth = 5; t.strokeStyle = '#A9AFC4'; t.beginPath(); t.ellipse(-12, -8, 11, 7, -.2, 0, 7); t.stroke(); t.beginPath(); t.ellipse(-12, 9, 11, 7, .2, 0, 7); t.stroke();
+  t.fillStyle = '#9097A8'; t.beginPath(); t.arc(4, 0, 2.2, 0, 7); t.fill();
+  t.restore();
+  // a loose curl of thread, bottom right
+  t.strokeStyle = 'rgba(141,91,166,.35)'; t.lineWidth = 1.6; t.beginPath(); t.moveTo(300, 560);
+  t.bezierCurveTo(330, 520, 370, 560, 340, 548); t.bezierCurveTo(318, 540, 350, 518, 378, 534); t.stroke();
+})();
+
+function drawBg(){
+  bx.clearRect(0, 0, W, H);
+  bx.drawImage(table, 0, 0, W, H);
+  // light changes a little from hoop to hoop: morning -> late afternoon
+  bx.fillStyle = `rgba(255,${200 - lightCur * 40},${140 - lightCur * 60},${.03 + lightCur * .07})`; bx.fillRect(0, 0, W, H);
+  drawWindowLight(bx, .2);
+}
+// soft window light drifting across the table (ambient motion #1)
+function drawWindowLight(c, a){
+  const sway = RM ? 0 : Math.sin(T * 2 * Math.PI / 6.2) * 7, br = RM ? 1 : .85 + .15 * Math.sin(T * 2 * Math.PI / 4.3);
+  c.save(); c.globalAlpha = a * br; c.translate(sway, 0);
+  const warm = `rgba(255,${246 - lightCur * 24},${222 - lightCur * 50},1)`;
+  [[-120, 110], [10, 70]].forEach(([x0, w]) => {
+    const g = c.createLinearGradient(x0, 0, x0 + w + 300, 0); g.addColorStop(0, 'rgba(255,250,235,0)'); g.addColorStop(.25, warm); g.addColorStop(.75, warm); g.addColorStop(1, 'rgba(255,250,235,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x0, -10); c.lineTo(x0 + w, -10); c.lineTo(x0 + w + 330, H + 10); c.lineTo(x0 + 330, H + 10); c.closePath(); c.fill();
+  });
+  c.restore();
+}
+// dust motes floating in the light (ambient motion #2)
+for(let i = 0; i < 14; i++) motes.push({ x:Math.random() * W, y:90 + Math.random() * 470, ph:Math.random() * 6.28, sp:4 + Math.random() * 6, r:.7 + Math.random() * 1.1 });
+
+function threadPath(c, pts){ c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for(let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y); }
+function drawThread(cells, k, opt = {}){
+  const pts = cells.map(cc); if(opt.tip) pts.push(opt.tip);
+  if(pts.length < 2) return;
+  const col = THREADS[k].c, w = G.s * .34, c = fx;
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = (opt.alpha ?? 1) * hoop.a;
+  c.translate(1.2, 2.4); threadPath(c, pts); c.strokeStyle = 'rgba(80,55,30,.2)'; c.lineWidth = w + 1.5; c.stroke(); c.translate(-1.2, -2.4);
+  threadPath(c, pts); c.strokeStyle = darken(col, .12); c.lineWidth = w; c.stroke();
+  threadPath(c, pts); c.strokeStyle = col; c.lineWidth = w * .78; c.stroke();
+  // twisted-floss ticks along the thread
+  c.strokeStyle = rgba('#ffffff', .26); c.lineWidth = 1.3;
+  const step = 5.5; let carry = 0;
+  for(let i = 1; i < pts.length; i++){
+    const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y); if(L < .01) continue;
+    const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, nx = -uy, ny = ux, hw = w * .36;
+    c.beginPath();
+    for(let d = carry; d < L; d += step){ const x = a.x + ux * d, y = a.y + uy * d;
+      c.moveTo(x - nx * hw - ux * 2.2, y - ny * hw - uy * 2.2); c.lineTo(x + nx * hw + ux * 2.2, y + ny * hw + uy * 2.2); }
+    c.stroke(); carry = (carry - L) % step; if(carry < 0) carry += step;
+  }
+  threadPath(c, pts); c.translate(-w * .1, -w * .14); c.strokeStyle = rgba('#ffffff', .22); c.lineWidth = w * .22; c.stroke();
+  if(opt.sheen){ c.globalAlpha = (opt.alpha ?? 1) * opt.sheen; threadPath(c, pts); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = w * .5; c.stroke(); }
+  c.restore();
+}
+function drawGhost(cells, color, alpha, dash){
+  if(cells.length < 2) return; const pts = cells.map(cc), c = fx;
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = alpha; c.setLineDash(dash || []);
+  threadPath(c, pts); c.strokeStyle = color; c.lineWidth = G.s * (dash ? .16 : .3); c.stroke(); c.restore();
+}
+function drawBead(b, done, rbScale = 1){
+  const p = cc(b.cell), col = THREADS[b.k].c, c = fx, s = G.s;
+  let sc = b.born ? b.sc.x : 0; if(sc <= .01) return;
+  const r = s * .33 * sc * rbScale, x = p.x + b.wob.x, y = p.y + b.hop.x;
+  // ground shadow stays on the cloth
+  const sh = c.createRadialGradient(p.x + 1.5, p.y + r * .55, 0, p.x + 1.5, p.y + r * .55, r * 1.25);
+  sh.addColorStop(0, 'rgba(70,45,20,.32)'); sh.addColorStop(1, 'rgba(70,45,20,0)');
+  c.fillStyle = sh; c.beginPath(); c.ellipse(p.x + 1.5, p.y + r * .55, r * 1.25, r * .9, 0, 0, 7); c.fill();
+  // flower petals (win)
+  if(b.bloom.x > .02){
+    const bl = RM ? b.bloomA : Math.max(0, b.bloom.x), pr = s * .25 * bl;
+    c.save(); c.translate(x, y); c.globalAlpha = RM ? b.bloomA : Math.min(1, bl * 1.4);
+    for(let i = 0; i < 5; i++){ const a = i * 1.2566 - 1.57 + b.k;
+      c.save(); c.rotate(a); c.translate(0, -r * .95 - pr * .45);
+      const pg = c.createLinearGradient(0, -pr, 0, pr * .6); pg.addColorStop(0, lighten(col, .45)); pg.addColorStop(1, col);
+      c.fillStyle = pg; c.beginPath(); c.ellipse(0, 0, pr * .58, pr * .95, 0, 0, 7); c.fill();
+      c.strokeStyle = rgba('#ffffff', .35); c.lineWidth = .9; c.beginPath(); c.moveTo(0, pr * .6); c.lineTo(0, -pr * .6); c.stroke();
+      c.restore(); }
+    c.restore();
+  }
+  const g = c.createRadialGradient(x - r * .38, y - r * .42, r * .1, x, y, r);
+  g.addColorStop(0, lighten(col, .55)); g.addColorStop(.45, col); g.addColorStop(1, darken(col, .28));
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x - r * .38, y - r * .42, r * .22, r * .14, -.6, 0, 7); c.fill();
+  // bead hole; once joined the thread fills it and a knot loop wraps the bead (shape change, not just colour)
+  if(done){
+    c.fillStyle = darken(col, .2); c.beginPath(); c.arc(x, y, r * .2, 0, 7); c.fill();
+    c.strokeStyle = darken(col, .3); c.lineWidth = 2.2; c.beginPath(); c.arc(x, y, r + 3.2, 0, 7); c.stroke();
+    c.strokeStyle = rgba('#ffffff', .35); c.lineWidth = 1; c.beginPath(); c.arc(x, y, r + 3.2, 3.6, 4.8); c.stroke();
+  } else {
+    c.fillStyle = 'rgba(50,30,20,.35)'; c.beginPath(); c.arc(x, y, r * .16, 0, 7); c.fill();
+  }
+}
+function drawNeedle(tip, dir){
+  const c = fx, L = G.s * .78, ang = Math.atan2(dir.y, dir.x);
+  c.save(); c.translate(tip.x, tip.y); c.rotate(ang);
+  c.fillStyle = 'rgba(60,40,20,.22)'; c.beginPath(); c.ellipse(L * .3 + 2, 4, L * .55, 2.2, 0, 0, 7); c.fill();
+  const g = c.createLinearGradient(0, -3, 0, 3); g.addColorStop(0, '#F4F5F8'); g.addColorStop(.5, '#B9BDC8'); g.addColorStop(1, '#8A8F9C');
+  c.fillStyle = g; c.beginPath(); c.moveTo(-L * .25, -2.2); c.lineTo(L * .7, -1); c.lineTo(L * .95, 0); c.lineTo(L * .7, 1); c.lineTo(-L * .25, 2.2);
+  c.arc(-L * .25, 0, 2.2, Math.PI / 2, Math.PI * 1.5); c.fill();
+  c.fillStyle = 'rgba(70,60,50,.55)'; c.beginPath(); c.ellipse(-L * .2, 0, 2, .8, 0, 0, 7); c.fill();
+  c.restore();
+}
+
+function drawHoop(){
+  const c = fx, L = G.L, s = G.s;
+  // the hoop's shadow on the table
+  const lift = hoop.lift;
+  const sg = c.createRadialGradient(CX + 6, CY + 14 + lift * 4, RIN * .6, CX + 6, CY + 14 + lift * 4, RIN + RING + 28 + lift * 8);
+  sg.addColorStop(0, 'rgba(90,60,30,.22)'); sg.addColorStop(.7, 'rgba(90,60,30,.12)'); sg.addColorStop(1, 'rgba(90,60,30,0)');
+  c.fillStyle = sg; c.beginPath(); c.arc(CX + 6, CY + 14, RIN + RING + 36, 0, 7); c.fill();
+  // spare cloth around the hoop
+  c.save(); c.translate(CX, CY); c.rotate(-.05);
+  const S = RIN + 26;
+  c.fillStyle = G.fabricPat; c.globalAlpha = .92; c.beginPath();
+  c.moveTo(-S, -S + 4); c.quadraticCurveTo(0, -S - 6, S, -S); c.quadraticCurveTo(S + 6, 0, S - 3, S); c.quadraticCurveTo(0, S + 5, -S + 2, S - 2); c.quadraticCurveTo(-S - 5, 0, -S, -S + 4); c.fill();
+  c.globalAlpha = 1;
+  const fold = c.createLinearGradient(-S, -S, S, S); fold.addColorStop(0, 'rgba(255,255,255,.18)'); fold.addColorStop(.5, 'rgba(120,90,60,0)'); fold.addColorStop(1, 'rgba(120,90,60,.12)');
+  c.fillStyle = fold; c.fill();
+  c.restore();
+  // ring shadow onto the spare cloth
+  c.strokeStyle = 'rgba(90,60,30,.16)'; c.lineWidth = 8; c.beginPath(); c.arc(CX + 2, CY + 4, RIN + RING - 1, 0, 7); c.stroke();
+  // taut cloth inside
+  c.save(); c.beginPath(); c.arc(CX, CY, RIN, 0, 7); c.clip();
+  c.fillStyle = G.fabricPat; c.fillRect(CX - RIN, CY - RIN, RIN * 2, RIN * 2);
+  const cg = c.createRadialGradient(CX - 60, CY - 70, 10, CX, CY, RIN);
+  cg.addColorStop(0, 'rgba(255,255,255,.35)'); cg.addColorStop(.7, 'rgba(255,255,255,0)'); cg.addColorStop(1, 'rgba(110,80,50,.16)');
+  c.fillStyle = cg; c.fillRect(CX - RIN, CY - RIN, RIN * 2, RIN * 2);
+  // the stitching grid: only where the pattern is printed
+  c.strokeStyle = rgba('#7A6248', .13); c.lineWidth = 1;
+  for(let i = 0; i < G.N * G.N; i++) if(G.mask[i]){ const p = cc(i); c.strokeRect(p.x - s / 2, p.y - s / 2, s, s); }
+  c.restore();
+}
+function drawRingTop(){
+  const c = fx;
+  const g = c.createLinearGradient(CX - RIN, CY - RIN, CX + RIN, CY + RIN);
+  g.addColorStop(0, '#EBCB9C'); g.addColorStop(.55, '#D2A672'); g.addColorStop(1, '#B98953');
+  c.beginPath(); c.arc(CX, CY, RIN + RING, 0, Math.PI * 2); c.moveTo(CX + RIN - 1, CY); c.arc(CX, CY, RIN - 1, 0, Math.PI * 2, true); c.fillStyle = g; c.fill();
+  c.strokeStyle = 'rgba(255,240,215,.6)'; c.lineWidth = 1.4; c.beginPath(); c.arc(CX, CY, RIN + RING - 2.5, 3.4, 5.2); c.stroke();
+  c.strokeStyle = 'rgba(110,70,35,.22)'; c.lineWidth = 1; c.beginPath(); c.arc(CX, CY, RIN + 4.5, 0, 7); c.stroke();
+  // inner lip shadow on the taut cloth
+  c.save(); c.beginPath(); c.arc(CX, CY, RIN, 0, 7); c.clip();
+  const ig = c.createRadialGradient(CX, CY, RIN - 9, CX, CY, RIN); ig.addColorStop(0, 'rgba(90,60,30,0)'); ig.addColorStop(1, 'rgba(90,60,30,.2)');
+  c.fillStyle = ig; c.fillRect(CX - RIN, CY - RIN, RIN * 2, RIN * 2); c.restore();
+  // brass tension screw at the top
+  const y0 = CY - RIN - RING;
+  c.fillStyle = 'rgba(90,60,30,.2)'; c.fillRect(CX - 13, y0 - 6, 28, 18);
+  const bg = c.createLinearGradient(0, y0 - 9, 0, y0 + 6); bg.addColorStop(0, '#E2C68A'); bg.addColorStop(1, '#AE8A4A');
+  c.fillStyle = bg; c.beginPath(); c.roundRect ? c.roundRect(CX - 14, y0 - 9, 28, 14, 4) : c.rect(CX - 14, y0 - 9, 28, 14); c.fill();
+  c.fillStyle = '#C9A45C'; c.beginPath(); c.arc(CX, y0 - 13, 5.5, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(CX - 1.6, y0 - 14.6, 1.8, 0, 7); c.fill();
+}
+
+let T = 0;
+function drawFg(){
+  const c = fx; c.clearRect(0, 0, W, H);
+  if(!G) return;
+  c.save(); c.translate(hoop.x, hoop.y); c.globalAlpha = hoop.a;
+  drawHoop();
+  const paths = drag ? drag.disp : G.paths, s = G.s;
+  // printed dots on holes that still need a stitch
+  const covered = new Set(); paths.forEach(p => p.forEach(x => covered.add(x)));
+  for(let i = 0; i < G.N * G.N; i++) if(G.mask[i] && G.endOwner[i] < 0 && !covered.has(i)){
+    const p = cc(i); c.fillStyle = 'rgba(80,100,150,.32)'; c.beginPath(); c.arc(p.x, p.y, 1.9, 0, 7); c.fill();
+    if(showBare){ const pu = RM ? 1 : .6 + .4 * Math.sin(T * 5); c.strokeStyle = rgba('#F08A24', .9 * pu); c.lineWidth = 2.4; c.beginPath(); c.arc(p.x, p.y, s * .24, 0, 7); c.stroke(); }
+  }
+  // threads being pushed aside right now: faint, so you can see they'll come back
+  if(drag) drag.ghost.forEach((gh, j) => drawGhost(gh, THREADS[j].c, .28, [s * .14, s * .14]));
+  // hint ghost
+  if(hint){ drawGhost(hint.path, '#F08A24', .9, [s * .16, s * .14]); }
+  // threads
+  paths.forEach((p, k) => {
+    const live = drag && drag.k === k && drag.finger && !drag.tap && !complete(k, p);
+    let tip = null;
+    if(live && p.length){ const h = cc(p[p.length - 1]), f = drag.finger, dx = f.x - h.x, dy = f.y - h.y, d = Math.hypot(dx, dy), m = Math.min(d, s * .6);
+      tip = d > .5 ? { x:h.x + dx / d * m, y:h.y + dy / d * m } : null; }
+    let sheen = 0;
+    if(win && !RM){ const g = Math.min(1, win.t / .9); sheen = .35 * Math.sin(Math.PI * Math.min(1, win.t / 1.4)); drawThread(p, k, { tip, sheen });
+      // a glint runs down every thread: the needle pulling it through one last time
+      const pts = p.map(cc); if(pts.length > 1 && g < 1){ const e = g * (pts.length - 1), i = Math.floor(e), f = e - i, a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
+        const gx = a.x + (b.x - a.x) * f, gy = a.y + (b.y - a.y) * f, gg = c.createRadialGradient(gx, gy, 0, gx, gy, s * .45);
+        gg.addColorStop(0, 'rgba(255,255,255,.95)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gg; c.beginPath(); c.arc(gx, gy, s * .45, 0, 7); c.fill(); } }
+    else drawThread(p, k, { tip });
+  });
+  // per-thread glint when it's joined
+  glints.forEach(gl => { const pts = G.paths[gl.k] && (drag ? drag.disp[gl.k] : G.paths[gl.k]).map(cc); if(!pts || pts.length < 2) return;
+    const e = Math.min(1, gl.t / .45) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(e)), f = e - i;
+    const gx = pts[i].x + (pts[i + 1].x - pts[i].x) * f, gy = pts[i].y + (pts[i + 1].y - pts[i].y) * f, gg = c.createRadialGradient(gx, gy, 0, gx, gy, s * .4);
+    gg.addColorStop(0, 'rgba(255,255,255,.85)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gg; c.beginPath(); c.arc(gx, gy, s * .4, 0, 7); c.fill(); });
+  // beads
+  const doneK = paths.map((p, k) => complete(k, p));
+  G.beads.forEach(b => drawBead(b, doneK[b.k]));
+  // hint rings on its two beads + a travelling orange dot
+  if(hint){
+    const pu = RM ? 1 : .75 + .25 * Math.sin(T * 5);
+    G.beads.filter(b => b.k === hint.k).forEach(b => { const p = cc(b.cell); c.strokeStyle = rgba('#F08A24', pu); c.lineWidth = 2.6; c.beginPath(); c.arc(p.x, p.y, s * .33 + 6, 0, 7); c.stroke(); });
+    if(!RM){ const pts = hint.path.map(cc), travel = Math.max(1, pts.length * .16), u = (hint.t % (travel + .8)) / travel;
+      if(u <= 1){ const e = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(e)), f = e - i;
+        c.fillStyle = '#F08A24'; c.beginPath(); c.arc(pts[i].x + (pts[i + 1].x - pts[i].x) * f, pts[i].y + (pts[i + 1].y - pts[i].y) * f, s * .12, 0, 7); c.fill(); } }
+  }
+  // the held thread (tap mode) gets an orange ring at its end
+  if(held >= 0 && G.paths[held].length){ const p = cc(G.paths[held][G.paths[held].length - 1]); c.strokeStyle = '#F08A24'; c.lineWidth = 2.6; c.beginPath(); c.arc(p.x, p.y, s * .42, 0, 7); c.stroke(); }
+  // needle at the fingertip while sewing
+  if(drag && !drag.tap && drag.finger && !complete(drag.k, drag.disp[drag.k])){
+    const p = drag.disp[drag.k], h = cc(p[p.length - 1]), f = drag.finger, dx = f.x - h.x, dy = f.y - h.y, d = Math.hypot(dx, dy), m = Math.min(d, s * .6);
+    const tip = d > .5 ? { x:h.x + dx / d * m, y:h.y + dy / d * m } : h;
+    drawNeedle(tip, d > 2 ? { x:dx, y:dy } : drag.dir);
+  }
+  // pressing empty cloth: a small dimple
+  ripples.forEach(r => { const a = 1 - r.t / .35; c.strokeStyle = `rgba(120,90,60,${.35 * a})`; c.lineWidth = 1.5; c.beginPath(); c.arc(r.x, r.y, 4 + r.t * 40, 0, 7); c.stroke(); });
+  drawRingTop();
+  // thread fluff from the flowers
+  fluff.forEach(f => { const a = 1 - f.life / f.max; c.save(); c.globalAlpha = a; c.translate(f.x, f.y); c.rotate(f.rot + f.life * 3);
+    c.strokeStyle = f.c; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-3, 0); c.quadraticCurveTo(0, -3, 3, 0); c.stroke(); c.restore(); });
+  c.restore();
+  // light falls on the hoop too
+  drawWindowLight(c, .07);
+  if(!RM){ motes.forEach(m => { const x = (m.x + Math.sin(T * .3 + m.ph) * 10 + W) % W, y = 90 + ((m.y - 90 - T * m.sp) % 470 + 470) % 470;
+    c.fillStyle = `rgba(255,250,235,${.35 + .25 * Math.sin(T + m.ph)})`; c.beginPath(); c.arc(x, y, m.r, 0, 7); c.fill(); }); }
+}
+
+/* =====================================================================
+   LOOP
+   ===================================================================== */
+function update(dt){
+  for(let i = tweens.length - 1; i >= 0; i--){ const tw = tweens[i]; tw.t += dt; const e = Math.min(1, tw.t / tw.d); tw.fn(tw.ease(e), dt);
+    if(e >= 1){ tweens.splice(i, 1); tw.done && tw.done(); } }
+  lightCur += (LEVELS[levelIdx].light - lightCur) * Math.min(1, dt * 1.5);
+  if(!G) return;
+  enterT += dt;
+  G.beads.forEach(b => {
+    if(!b.born && enterT >= b.delay){ b.born = true; b.sc.t = 1; if(RM) b.sc.x = 1; else b.sc.v = 6; }
+    stepSpr(b.sc, dt, 380, 20); stepSpr(b.hop, dt, 420, 16); stepSpr(b.wob, dt, 600, 14);
+    if(!RM) stepSpr(b.bloom, dt, 200, 14);
+  });
+  glints.forEach(g => g.t += dt); glints = glints.filter(g => g.t < .5);
+  ripples.forEach(r => r.t += dt); ripples = ripples.filter(r => r.t < .35);
+  fluff.forEach(f => { f.life += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .96; f.vy = f.vy * .96 + 30 * dt; }); fluff = fluff.filter(f => f.life < f.max);
+  if(hint) hint.t += dt;
+  if(mode === 'win') tickWin(dt);
+  if(mode === 'enter' && enterT > 1.05){ mode = 'play'; updateUndo();
+    let seen = false; try{ seen = localStorage.getItem('thread-hoop-guided') === '1'; }catch(_){}
+    if(!seen && levelIdx === 0) setTimeout(() => { if(levelIdx === 0 && mode === 'play' && !guide.on && !G.paths.some(p => p.length)) guide.start(); }, 500); }
+  guide.tick(dt);
+}
+function draw(){ drawBg(); drawFg(); }
+let raf = 0, lastT = 0;
+function frame(now){ const dt = lastT ? Math.min(.05, (now - lastT) / 1000) : .016; lastT = now; T += dt; update(dt); draw(); raf = requestAnimationFrame(frame); }
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ cancelAnimationFrame(raf); raf = 0; }
+  else if(!raf){ lastT = 0; raf = requestAnimationFrame(frame); }
+});
+
+/* ---------- start: scene, then hoop, then beads ---------- */
+loadLevel(0);
+lightCur = LEVELS[0].light;
+if(RM){ hoop.a = 1; } else { hoop.a = 0; hoop.y = 14; tween(.6, e => { hoop.a = Math.min(1, e * 1.6); hoop.y = 14 * (1 - e); }, easeOut); }
+say(GUIDE.goal);
+raf = requestAnimationFrame(frame);
+
+/* handle for testing / dev: solution counts, hint, cell centres */
+window.__E = {
+  get G(){ return G; }, get mode(){ return mode; }, get level(){ return levelIdx; }, guide,
+  verify(){ return LEVELS.map(L => solve(L.N, makeMask(L.N, L.Rc), L.ends, 5).count); },
+  hint:() => nextHint(),
+  load(i){ if(guide.on) guide.end(false); tweens.length = 0; hoop.x = hoop.y = hoop.lift = 0; hoop.a = 1; loadLevel(i); lightCur = LEVELS[i].light;
+    G.beads.forEach(b => { b.born = true; b.sc.x = b.sc.t = 1; }); enterT = 9; mode = 'play'; updateUndo(); say(progressText()); },
+  cellToClient(i){ const p = cc(i), r = fgC.getBoundingClientRect(); return { x:r.left + (p.x + hoop.x) * r.width / W, y:r.top + (p.y + hoop.y) * r.height / H }; },
+};
+</script>
+</body>
+</html>
